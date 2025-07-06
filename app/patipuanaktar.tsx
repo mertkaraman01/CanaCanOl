@@ -27,7 +27,7 @@ const [lastTransferred, setLastTransferred] = useState(0);
  const handleTransfer = async () => {
   const numericAmount = parseInt(amount);
   if (!isNaN(numericAmount) && numericAmount > 0) {
-    setCollected(prev => Math.min(prev + numericAmount, goal));
+    setCollected((prev: number) => Math.min(prev + numericAmount, goal));
     setAmount('');
     setLastTransferred(numericAmount); // ✅ Aktarılan puanı kaydet
     setThanksVisible(true);            // ✅ Popup’ı aç

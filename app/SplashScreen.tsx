@@ -36,7 +36,7 @@ const SplashScreen = () => {
         })
       )
     ).start();
-  }, []);
+  },);
 
   return (
     <View style={styles.container}>
