@@ -1,0 +1,236 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import {
+  ImageBackground,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import HeaderWithBack from '../components/HeaderWithBack';
+export default function PatiPuanAktarma() {
+  const { data } = useLocalSearchParams();
+  const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+
+  const [amount, setAmount] = useState('');
+  const [collected, setCollected] = useState(parsedData.collected);
+  const [thanksVisible, setThanksVisible] = useState(false);
+
+  const goal = parsedData.goal;
+  const progress = collected / goal;
+const [lastTransferred, setLastTransferred] = useState(0);
+
+ const handleTransfer = async () => {
+  const numericAmount = parseInt(amount);
+  if (!isNaN(numericAmount) && numericAmount > 0) {
+    setCollected(prev => Math.min(prev + numericAmount, goal));
+    setAmount('');
+    setLastTransferred(numericAmount); // ✅ Aktarılan puanı kaydet
+    setThanksVisible(true);            // ✅ Popup’ı aç
+
+    // 🔴 Toplam aktarılan puanı sakla
+    try {
+      const existing = await AsyncStorage.getItem('totalPatiPuanTransferred');
+      const total = existing ? parseInt(existing) : 0;
+      const updatedTotal = total + numericAmount;
+      await AsyncStorage.setItem('totalPatiPuanTransferred', updatedTotal.toString());
+    } catch (error) {
+      console.error('Toplam PatiPuan güncellenemedi:', error);
+    }
+  }
+};
+
+  return (
+    <View style={styles.container}>
+      <HeaderWithBack />
+      <ScrollView contentContainerStyle={styles.content}>
+        <ImageBackground
+          source={{ uri: parsedData.image }}
+          style={styles.image}
+          imageStyle={styles.imageStyle}
+        >
+          <View style={styles.overlay}>
+            <Text style={styles.title}>{parsedData.title}</Text>
+          </View>
+        </ImageBackground>
+
+        <View style={styles.info}>
+          <View style={styles.row}>
+            <Text style={styles.label}>Toplanan</Text>
+            <Text style={styles.value}>{collected.toLocaleString()} PatiPuan</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Gereken</Text>
+            <Text style={styles.value}>{goal.toLocaleString()} PatiPuan</Text>
+          </View>
+          
+          <View style={styles.progressBar}>
+            <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+          </View>
+
+          <Text style={styles.inputLabel}>Lütfen aktarmak istediğiniz miktarı yazın</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Örn: 10000"
+            keyboardType="numeric"
+            value={amount}
+            onChangeText={setAmount}
+          />
+
+          <TouchableOpacity style={styles.button} onPress={handleTransfer}>
+            <Text style={styles.buttonText}>PatiPuan Aktar 🐾</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.buttonAlt}>
+            <Text style={styles.buttonText}>Reklam İzle ve Puan Aktar 🎬</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+
+      {/* 🎉 Teşekkürler Popup */}
+     <Modal visible={thanksVisible} transparent animationType="fade">
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalContent}>
+      <Text style={styles.modalTitle}>🎉 Puanların için teşekkürler!</Text>
+      <Text style={styles.subText}>
+        {lastTransferred.toLocaleString()} PatiPuan aktardın, teşekkürler!
+      </Text>
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={() => setThanksVisible(false)}
+      >
+        <Text style={styles.closeButtonText}>Kapat</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+</Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#fff' },
+  content: { padding: 16 },
+  image: {
+    height: 220,
+    borderRadius: 16,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  imageStyle: {
+    borderRadius: 16,
+  },
+  overlay: {
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    padding: 12,
+  },
+  title: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  info: {
+    marginTop: 24,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  label: {
+    fontSize: 14,
+    color: '#666',
+  },
+  value: {
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  progressBar: {
+    height: 12,
+    backgroundColor: '#eee',
+    borderRadius: 6,
+    marginTop: 10,
+    marginBottom: 24,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#F46262',
+    borderRadius: 6,
+  },
+  inputLabel: {
+    fontSize: 14,
+    color: '#333',
+    fontWeight: '500',
+    marginBottom: 8,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: '#000',
+    marginBottom: 16,
+  },
+  button: {
+    backgroundColor: '#F46262',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  buttonAlt: {
+    backgroundColor: '#FFD166',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 24,
+    borderRadius: 12,
+    width: '80%',
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: 18,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  closeButton: {
+    backgroundColor: '#4CAF50',
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 20,
+    marginTop: 12,
+  },
+  closeButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  subText: {
+  fontSize: 16,
+  color: '#333',
+  marginTop: 8,
+  marginBottom: 12,
+  textAlign: 'center',
+},
+});
