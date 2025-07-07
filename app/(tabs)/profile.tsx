@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { getAuth } from 'firebase/auth';
 import React, { useState } from 'react';
 import {
   Image,
@@ -13,6 +14,7 @@ import {
 } from 'react-native';
 import HeaderWithBack from '../../components/HeaderWithBack';
 import ProfileCard from '../../components/ProfileCard';
+import { auth } from '../../FirebaseConfig';
 
 export default function ProfileScreen() {
   const [nickname, setNickname] = useState('');
@@ -34,6 +36,10 @@ export default function ProfileScreen() {
       loadData();
     }, [])
   );
+
+  getAuth().onAuthStateChanged((user) => {
+    if (!user) router.replace('/signIn');
+  });
 
   const handleSave = async () => {
     if (nickname.trim()) {
@@ -103,6 +109,11 @@ export default function ProfileScreen() {
             harcayarak dostlarımızı doyurdun
           </Text>
         </View>
+        <View style={styles.logOutContainer}>
+          <TouchableOpacity style={styles.logOutButton} onPress={() => auth.signOut()}>
+            <Text style={styles.logOutText}>Çıkış Yap</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
       {/* Modal */}
@@ -147,6 +158,25 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 32,
   },
+  logOutButton: {
+    width: '90%',
+    backgroundColor: '#F46262',
+    padding: 20,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#5C6BC0',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 5,
+    elevation: 5,
+    marginTop: 15,
+  },
+  logOutText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '600',
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -173,6 +203,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     width: '80%',
     alignItems: 'center',
+  },
+  logOutContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
   },
   modalTitle: {
     fontSize: 18,
