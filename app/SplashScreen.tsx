@@ -1,3 +1,4 @@
+//import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
@@ -7,16 +8,16 @@ const SplashScreen = () => {
   const animatedValues = useRef(letters.map(() => new Animated.Value(0))).current;
 
   useEffect(() => {
-// const clearAllTestData = async () => {
-//     try {
-//       await AsyncStorage.clear();
-//       console.log('✅ Tüm veriler temizlendi');
-//     } catch (e) {
-//       console.error('❌ Temizleme hatası:', e);
-//     }
-//   };
+ /*const clearAllTestData = async () => {
+     try {
+       await AsyncStorage.clear();
+       console.log('✅ Tüm veriler temizlendi');
+     } catch (e) {
+       console.error('❌ Temizleme hatası:', e);
+     }
+   };
 
-//   clearAllTestData();
+   clearAllTestData();*/
 
     // Logo fade-in
     Animated.timing(logoOpacity, {

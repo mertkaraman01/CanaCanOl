@@ -1,37 +1,77 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { auth } from '../FirebaseConfig';
+import { Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { auth, db } from '../FirebaseConfig';
 
 export default function SignUp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showNameModal, setShowNameModal] = useState(false);
+  const [name, setName] = useState('');
+  const [createdUserId, setCreatedUserId] = useState<string | null>(null);
 
   const signUp = async () => {
     try {
-        const user = await createUserWithEmailAndPassword(auth, email, password);
-        if (user) router.replace('/(tabs)'); // Redirect to home screen on successful sign-up
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      if (userCredential && userCredential.user) {
+        setCreatedUserId(userCredential.user.uid);
+        setShowNameModal(true);
+      }
     } catch (error: any) {
-        console.log(error)
-        alert('Sign up failed: ' + error.message);
+      console.log(error);
+      alert('Sign up failed: ' + error.message);
+    }
+  };
+
+  const handleSaveName = async () => {
+    if (!name.trim() || !createdUserId) return;
+    try {
+      await setDoc(doc(db, 'users', createdUserId), {
+        name,
+        totalPatiPuanTransferred: 0,
+        patiPuan: 0,
+      });
+      setShowNameModal(false);
+      router.replace('/(tabs)');
+    } catch (error: any) {
+      alert('Failed to save name: ' + error.message);
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.titleWrapper}>
-      <TouchableOpacity onPress={() => router.replace('/signIn')}>
-        <Ionicons name="arrow-back" size={24} color="#F46262" style={styles.icon} />
-      </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.replace('/signIn')}>
+          <Ionicons name="arrow-back" size={24} color="#F46262" style={styles.icon} />
+        </TouchableOpacity>
       </View>
       <Text style={styles.title}>CanaCanOl</Text>
       <TextInput style={styles.textInput} placeholder="örnek@gmail.com" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.textInput} placeholder="Şifre" value={password} onChangeText={setPassword} secureTextEntry/>
+      <TextInput style={styles.textInput} placeholder="Şifre" value={password} onChangeText={setPassword} secureTextEntry />
       <TouchableOpacity style={styles.button} onPress={signUp}>
         <Text style={styles.text}>Üye Ol</Text>
       </TouchableOpacity>
+
+      {/* Name Modal */}
+      <Modal visible={showNameModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Adını gir</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Adın"
+              value={name}
+              onChangeText={setName}
+            />
+            <TouchableOpacity style={styles.saveButton} onPress={handleSaveName}>
+              <Text style={styles.saveButtonText}>Kaydet</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -41,19 +81,19 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FAFAFA', // A softer white for a modern, minimalist background
+    backgroundColor: '#FAFAFA',
   },
   title: {
     fontSize: 28,
-    fontWeight: '800', // Extra bold for emphasis
+    fontWeight: '800',
     marginBottom: 40,
     color: '#F46262',
   },
   titleWrapper: {
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    position: 'absolute', 
-    top: 20, 
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'absolute',
+    top: 20,
     left: 5,
   },
   textInput: {
@@ -97,5 +137,43 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '600',
-  }
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 24,
+    borderRadius: 12,
+    width: '80%',
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: 18,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  input: {
+    width: '100%',
+    borderColor: '#ccc',
+    borderWidth: 1,
+    padding: 10,
+    marginBottom: 12,
+    borderRadius: 8,
+  },
+  saveButton: {
+    backgroundColor: '#4CAF50',
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 20,
+    alignItems: 'center',
+  },
+  saveButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
 });

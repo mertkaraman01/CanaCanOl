@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import 'react-native-reanimated';
 
@@ -15,26 +16,36 @@ export default function RootLayout() {
   });
 
   const [showSplash, setShowSplash] = useState(true);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
       setShowSplash(false);
-    }, 2500); // Splash 2.5 saniye sonra kapanır
-
+    }, 2500); //2.5 saniye bekle
     return () => clearTimeout(timeout);
   }, []);
 
-  if (!loaded) {
-    return null; // Fontlar yüklenene kadar boş dön
+  // Check Firebase Auth state once on mount
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(getAuth(), (user) => {
+      setIsLoggedIn(!!user);
+      setAuthChecked(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  if (!loaded || !authChecked) {
+    return null; // Wait for fonts and auth state
   }
 
   if (showSplash) {
-    return <SplashScreen />; // İlk açılışta Splash göster
+    return <SplashScreen />;
   }
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
+      <Stack initialRouteName={isLoggedIn ? '(tabs)' : 'signIn'}>
         <Stack.Screen name="signIn" options={{ headerShown: false }} />
         <Stack.Screen name="signUp" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

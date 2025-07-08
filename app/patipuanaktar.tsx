@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
+import { getAuth } from 'firebase/auth';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useState } from 'react';
 import {
   ImageBackground,
@@ -12,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import HeaderWithBack from '../components/HeaderWithBack';
+import { db } from '../FirebaseConfig';
 export default function PatiPuanAktarma() {
   const { data } = useLocalSearchParams();
   const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
@@ -29,15 +32,27 @@ const [lastTransferred, setLastTransferred] = useState(0);
   if (!isNaN(numericAmount) && numericAmount > 0) {
     setCollected((prev: number) => Math.min(prev + numericAmount, goal));
     setAmount('');
-    setLastTransferred(numericAmount); // ✅ Aktarılan puanı kaydet
-    setThanksVisible(true);            // ✅ Popup’ı aç
+    setLastTransferred(numericAmount);
+    setThanksVisible(true);
 
-    // 🔴 Toplam aktarılan puanı sakla
     try {
-      const existing = await AsyncStorage.getItem('totalPatiPuanTransferred');
-      const total = existing ? parseInt(existing) : 0;
-      const updatedTotal = total + numericAmount;
-      await AsyncStorage.setItem('totalPatiPuanTransferred', updatedTotal.toString());
+      // 1. Update Firestore
+      const user = getAuth().currentUser;
+      let newTotal = numericAmount;
+      if (user) {
+        const userRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userRef);
+        let firestoreTotal = 0;
+        if (userDoc.exists() && typeof userDoc.data().totalPatiPuanTransferred === 'number') {
+          firestoreTotal = userDoc.data().totalPatiPuanTransferred;
+        }
+        newTotal = firestoreTotal + numericAmount;
+        await updateDoc(userRef, {
+          totalPatiPuanTransferred: newTotal,
+        });
+      }
+      // 2. Update AsyncStorage
+      await AsyncStorage.setItem('totalPatiPuanTransferred', newTotal.toString());
     } catch (error) {
       console.error('Toplam PatiPuan güncellenemedi:', error);
     }

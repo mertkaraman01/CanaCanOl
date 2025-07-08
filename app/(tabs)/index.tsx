@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 import React, { useEffect, useState } from 'react';
 import {
   ImageBackground,
@@ -7,10 +9,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { db } from '../../FirebaseConfig';
 import Header from '../../components/Header';
 import KumbaraCard from '../../components/KumbaraCard';
 import PatiliDukkanCard from '../../components/PatiliDukkanCard';
@@ -69,41 +71,40 @@ const newsList = [
 
 export default function HomeScreen() {
   const [nickname, setNickname] = useState('');
-  const [showModal, setShowModal] = useState(false);
   const [welcomeModalVisible, setWelcomeModalVisible] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    const loadNickname = async () => {
-      // await AsyncStorage.setItem('totalPatiPuanTransferred', '0');
-      const saved = await AsyncStorage.getItem('nickname');
-      const today = new Date().toISOString().split('T')[0];
-      const seenToday = await AsyncStorage.getItem(`welcomeShown_${today}`);
-
-      if (saved) {
-        setNickname(saved);
+    const unsubscribe = onAuthStateChanged(getAuth(), async (user) => {
+      if (user) {
+        // Try to get nickname from AsyncStorage first
+        let storedName = await AsyncStorage.getItem('nickname');
+        console.log('Async Stored nickname:', storedName);
+        if (!storedName) {
+          // Fetch from Firestore if not in AsyncStorage
+          const userDoc = await getDoc(doc(db, 'users', user.uid));
+          if (userDoc.exists()) {
+            storedName = userDoc.data().name;
+            await AsyncStorage.setItem('nickname', storedName || '');
+          }
+        }
+        setNickname(storedName || '');
+        // Show welcome modal if not shown today
+        const today = new Date().toISOString().split('T')[0];
+        const seenToday = await AsyncStorage.getItem(`welcomeShown_${today}`);
         if (!seenToday) {
           setWelcomeModalVisible(true);
           await AsyncStorage.setItem(`welcomeShown_${today}`, 'true');
         }
       } else {
-        setShowModal(true);
+        router.replace('/signIn');
       }
-    };
-
-    loadNickname();
-  }, []);
-
-  const handleSaveNickname = async () => {
-    if (nickname.trim()) {
-      await AsyncStorage.setItem('nickname', nickname);
-      setShowModal(false);
-    }
-  };
+    });
+    return () => unsubscribe();
+  }, [router]);
 
   return (
     <>
-
       <ScrollView style={styles.container}>
         <Header />
         <StoryView />
@@ -133,8 +134,8 @@ export default function HomeScreen() {
                   params: {
                     title: news.title,
                     image: news.image,
-                     mainDescription: news.mainDescription,
-    subDescription: news.subDescription,
+                    mainDescription: news.mainDescription,
+                    subDescription: news.subDescription,
                   },
                 })
               }
@@ -147,7 +148,7 @@ export default function HomeScreen() {
                 >
                   <View style={styles.newsOverlay}>
                     <Text style={styles.newsTitle}>{news.title}</Text>
-                 <Text style={styles.newsDescription}>{news.mainDescription}</Text>
+                    <Text style={styles.newsDescription}>{news.mainDescription}</Text>
                   </View>
                 </ImageBackground>
               </View>
@@ -155,24 +156,6 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
       </ScrollView>
-
-      {/* Nickname Modal */}
-      <Modal visible={showModal} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Hoşgeldin!! Sana nasıl seslenelim?</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Nickname"
-              value={nickname}
-              onChangeText={setNickname}
-            />
-            <TouchableOpacity style={styles.saveButton} onPress={handleSaveNickname}>
-              <Text style={styles.saveButtonText}>Kaydet</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
 
       {/* Hoşgeldin Modal */}
       <Modal visible={welcomeModalVisible} transparent animationType="fade">

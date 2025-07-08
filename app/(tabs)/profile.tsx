@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { getAuth } from 'firebase/auth';
-import React, { useState } from 'react';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import React, { useCallback, useState } from 'react';
+
 import {
   Image,
   Modal,
@@ -14,36 +16,67 @@ import {
 } from 'react-native';
 import HeaderWithBack from '../../components/HeaderWithBack';
 import ProfileCard from '../../components/ProfileCard';
-import { auth } from '../../FirebaseConfig';
+import { auth, db } from '../../FirebaseConfig';
 
 export default function ProfileScreen() {
   const [nickname, setNickname] = useState('');
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
   const [totalTransferred, setTotalTransferred] = useState(0);
+  const [userId, setUserId] = useState<string | null>(null);
 
+
+  // Refetch on screen focus
   useFocusEffect(
-    React.useCallback(() => {
-      const loadData = async () => {
-        const saved = await AsyncStorage.getItem('nickname');
-        if (saved) setNickname(saved);
-        else setNicknameModalVisible(true);
-
-        const total = await AsyncStorage.getItem('totalPatiPuanTransferred');
-        if (total) setTotalTransferred(parseInt(total));
-        else setTotalTransferred(0);
+    useCallback(() => {
+      let isActive = true;
+      const fetchData = async () => {
+        const user = getAuth().currentUser;
+        if (user) {
+          setUserId(user.uid);
+          let storedName = await AsyncStorage.getItem('nickname');
+          let storedTotal = await AsyncStorage.getItem('totalPatiPuanTransferred');
+          let totalTransferredValue: number | null = null;
+          if (storedTotal !== null && !isNaN(parseInt(storedTotal))) {
+            totalTransferredValue = parseInt(storedTotal);
+            console.log('Async Stored total:', totalTransferredValue);
+          } else {
+            // If not in AsyncStorage, fetch from Firestore and cache
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (userDoc.exists()) {
+              const firestoreTotal = userDoc.data().totalPatiPuanTransferred;
+              if (typeof firestoreTotal === 'number') {
+                await AsyncStorage.setItem('totalPatiPuanTransferred', firestoreTotal.toString());
+                totalTransferredValue = firestoreTotal;
+              } else {
+                totalTransferredValue = 0;
+              }
+              if (!storedName) {
+                storedName = userDoc.data().name;
+                await AsyncStorage.setItem('nickname', storedName || '');
+              }
+            } else {
+              totalTransferredValue = 0;
+            }
+          }
+          if (isActive) {
+            setNickname(storedName || '');
+            setTotalTransferred(totalTransferredValue ?? 0);
+          }
+        } else {
+          router.replace('/signIn');
+        }
       };
-
-      loadData();
+      fetchData();
+      return () => {
+        isActive = false;
+      };
     }, [])
   );
 
-  getAuth().onAuthStateChanged((user) => {
-    if (!user) router.replace('/signIn');
-  });
-
   const handleSave = async () => {
-    if (nickname.trim()) {
+    if (nickname.trim() && userId) {
       await AsyncStorage.setItem('nickname', nickname);
+      await updateDoc(doc(db, 'users', userId), { name: nickname });
       setNicknameModalVisible(false);
     }
   };
@@ -110,7 +143,7 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <View style={styles.logOutContainer}>
-          <TouchableOpacity style={styles.logOutButton} onPress={() => auth.signOut()}>
+        <TouchableOpacity style={styles.logOutButton} onPress={async () => { await auth.signOut(); await AsyncStorage.clear(); }}>
             <Text style={styles.logOutText}>Çıkış Yap</Text>
           </TouchableOpacity>
         </View>
