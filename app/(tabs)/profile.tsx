@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import HeaderWithBack from '../../components/HeaderWithBack';
 import ProfileCard from '../../components/ProfileCard';
+import ProfileScreenSkeleton from '../../components/ProfileScreenSkeleton';
 import { auth, db } from '../../FirebaseConfig';
 
 export default function ProfileScreen() {
@@ -24,12 +25,14 @@ export default function ProfileScreen() {
   const [totalTransferred, setTotalTransferred] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
   const [patiPuan, setPatiPuan] = useState(0);
+  const [loading, setLoading] = useState(true);
 
 
   // Refetch on screen focus
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
+      setLoading(true);
       const fetchData = async () => {
         const user = getAuth().currentUser;
         if (user) {
@@ -82,6 +85,7 @@ export default function ProfileScreen() {
             setNickname(storedName || '');
             setTotalTransferred(totalSpentValue ?? 0);
             setPatiPuan(patiPuanValue ?? 0);
+            setLoading(false);
           }
         } else {
           router.replace('/signIn');
@@ -105,6 +109,15 @@ export default function ProfileScreen() {
   const openEditNickname = () => {
     setNicknameModalVisible(true);
   };
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <HeaderWithBack />
+        <ProfileScreenSkeleton />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

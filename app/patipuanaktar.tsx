@@ -60,7 +60,7 @@ export default function PatiPuanAktarma() {
     setThanksVisible(true);
 
     try {
-      // 1. Update Firestore
+      // 1. Update Firestore (user)
       const user = getAuth().currentUser;
       let newTotal = numericAmount;
       let newPatiPuan = userPatiPuan - numericAmount;
@@ -76,14 +76,27 @@ export default function PatiPuanAktarma() {
           totalPatiPuanTransferred: newTotal,
           patiPuan: newPatiPuan,
         });
+
+        // 2. Update Firestore (kumbara's collected)
+        if (parsedData && parsedData.id) {
+          const kumbaraRef = doc(db, 'kumbaras', parsedData.id);
+          // Fetch current collected value to avoid race conditions
+          const kumbaraDoc = await getDoc(kumbaraRef);
+          let currentCollected = 0;
+          if (kumbaraDoc.exists() && typeof kumbaraDoc.data().collected === 'number') {
+            currentCollected = kumbaraDoc.data().collected;
+          }
+          const newCollected = Math.min(currentCollected + numericAmount, goal);
+          await updateDoc(kumbaraRef, { collected: newCollected });
+        }
       }
-      // 2. Update AsyncStorage
+      // 3. Update AsyncStorage
       await AsyncStorage.setItem('totalPatiPuanTransferred', newTotal.toString());
       await AsyncStorage.setItem('patiPuan', newPatiPuan.toString());
       setUserPatiPuan(newPatiPuan);
       console.log(userPatiPuan, 'New userPatiPuan');
     } catch (error) {
-      console.error('Toplam PatiPuan güncellenemedi:', error);
+      console.error('Toplam PatiPuan veya kumbara güncellenemedi:', error);
     }
   }
 };

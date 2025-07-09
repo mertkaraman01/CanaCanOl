@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import React, { useEffect, useState } from 'react';
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ImageBackground,
   Modal,
@@ -14,26 +14,12 @@ import {
 } from 'react-native';
 import { db } from '../../FirebaseConfig';
 import Header from '../../components/Header';
+import HomeScreenSkeleton from '../../components/HomeScreenSkeleton';
 import KumbaraCard from '../../components/KumbaraCard';
 import PatiliDukkanCard from '../../components/PatiliDukkanCard';
 import StoryView from '../../components/StoryView';
 
-const kumbaraList = [
-  {
-    id: '1',
-    image: 'https://picsum.photos/400/200?random=1',
-    title: 'Yataş Bedding 6. İzle ve Besle Kumbarası',
-    collected: 477179959,
-    goal: 600000000,
-  },
-  {
-    id: '2',
-    image: 'https://picsum.photos/400/200?random=2',
-    title: 'Birey Eğitim Kurumları 5. İzle ve Besle Kumbarası',
-    collected: 287501816,
-    goal: 600000000,
-  },
-];
+// Kumbara list and news will be fetched from Firestore
 
 const shopItems = [
   {
@@ -50,29 +36,81 @@ const shopItems = [
   },
 ];
 
-const newsList = [
-  {
-    id: '1',
-    image: 'https://picsum.photos/400/200?random=101',
-    title: 'Sokaktaki Patiler İçin Yeni Kampanya!',
-    subDescription:  'Sokaktaki dostlarımız için başlattığımız kampanya büyük ilgi gördü. Haydi destek olmaya!',
-    mainDescription:'Yeni kampanya ile yüzlerce pati doyacak.',
-     
-  },
-  {
-    id: '2',
-    image: 'https://picsum.photos/400/200?random=102',
-    title: 'Gönüllü Etkinliği',
-    subDescription: 'Bu hafta sonu gönüllülerimizle birlikte barınak ziyaretleri yapacağız. Katılmak isteyenleri bekliyoruz!',
-    mainDescription:'Barınaklara birlikte yardım eli uzatıyoruz.',
-      
-  },
-];
-
 export default function HomeScreen() {
   const [nickname, setNickname] = useState('');
   const [welcomeModalVisible, setWelcomeModalVisible] = useState(false);
+  type Kumbara = {
+    id: string;
+    image: string;
+    title: string;
+    collected: number;
+    goal: number;
+  };
+  type News = {
+    id: string;
+    image: string;
+    title: string;
+    subDescription: string;
+    mainDescription: string;
+  };
+  const [kumbaraList, setKumbaraList] = useState<Kumbara[]>([]);
+  //const [loadingKumbaras, setLoadingKumbaras] = useState(true);
+  const [newsList, setNewsList] = useState<News[]>([]);
+  const [loadingNews, setLoadingNews] = useState(true);
   const router = useRouter();
+  // Fetch kumbaraList from Firestore
+  const fetchKumbaras = useCallback(async () => {
+    try {
+      const kumbaraCol = collection(db, 'kumbaras');
+      const kumbaraSnapshot = await getDocs(kumbaraCol);
+      const kumbaraArr = kumbaraSnapshot.docs.map(docSnap => {
+        const data = docSnap.data();
+        return {
+          id: docSnap.id,
+          image: data.image,
+          title: data.title,
+          collected: data.collected,
+          goal: data.goal,
+        };
+      });
+      setKumbaraList(kumbaraArr);
+    } catch (e) {
+      console.error('Kumbara fetch error:', e);
+      setKumbaraList([]);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchKumbaras();
+    }, [fetchKumbaras])
+  );
+  // Fetch news from Firestore
+  useEffect(() => {
+    const fetchNews = async () => {
+      try {
+        const newsCol = collection(db, 'news');
+        const newsSnapshot = await getDocs(newsCol);
+        const newsArr = newsSnapshot.docs.map(docSnap => {
+          const data = docSnap.data();
+          return {
+            id: docSnap.id,
+            image: data.image,
+            title: data.title,
+            subDescription: data.subDescription,
+            mainDescription: data.mainDescription,
+          };
+        });
+        setNewsList(newsArr);
+      } catch (e) {
+        console.error('News fetch error:', e);
+        setNewsList([]);
+      } finally {
+        setLoadingNews(false);
+      }
+    };
+    fetchNews();
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(getAuth(), async (user) => {
@@ -105,57 +143,70 @@ export default function HomeScreen() {
 
   return (
     <>
-      <ScrollView style={styles.container}>
-        <Header />
-        <StoryView />
-
-        <Text style={styles.sectionTitle}>Öne Çıkan Kumbaralar</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
-          {kumbaraList.map((item) => (
-            <KumbaraCard key={item.id} data={item} />
-          ))}
+      {loadingNews ? (
+        <ScrollView style={styles.container}>
+          <Header />
+          <HomeScreenSkeleton />
         </ScrollView>
+      ) : (
+        <ScrollView style={styles.container}>
+          <Header />
+          <StoryView />
 
-        <Text style={styles.sectionTitle}>Patili Dükkan</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
-          {shopItems.map((item) => (
-            <PatiliDukkanCard key={item.id} item={item} />
-          ))}
-        </ScrollView>
+          <Text style={styles.sectionTitle}>Öne Çıkan Kumbaralar</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
+            {kumbaraList.length === 0
+                ? <Text style={{ marginLeft: 16 }}>Hiç kumbara bulunamadı.</Text>
+                : kumbaraList.map((item) => (
+                    <KumbaraCard key={item.id} data={item} />
+                  ))
+            }
+          </ScrollView>
 
-        <Text style={styles.sectionTitle}>Bizden Haberler</Text>
-        <ScrollView style={styles.newsContainer}>
-          {newsList.map((news) => (
-            <TouchableOpacity
-              key={news.id}
-              onPress={() =>
-                router.push({
-                  pathname: '/news-detail',
-                  params: {
-                    title: news.title,
-                    image: news.image,
-                    mainDescription: news.mainDescription,
-                    subDescription: news.subDescription,
-                  },
-                })
-              }
-            >
-              <View style={styles.newsCard}>
-                <ImageBackground
-                  source={{ uri: news.image }}
-                  style={styles.newsImage}
-                  imageStyle={{ borderRadius: 12 }}
-                >
-                  <View style={styles.newsOverlay}>
-                    <Text style={styles.newsTitle}>{news.title}</Text>
-                    <Text style={styles.newsDescription}>{news.mainDescription}</Text>
-                  </View>
-                </ImageBackground>
-              </View>
-            </TouchableOpacity>
-          ))}
+          <Text style={styles.sectionTitle}>Patili Dükkan</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
+            {shopItems.map((item) => (
+              <PatiliDukkanCard key={item.id} item={item} />
+            ))}
+          </ScrollView>
+
+          <Text style={styles.sectionTitle}>Bizden Haberler</Text>
+          <ScrollView style={styles.newsContainer}>
+            {newsList.length === 0
+              ? <Text style={{ marginLeft: 16 }}>Hiç haber bulunamadı.</Text>
+              : newsList.map((news) => (
+                  <TouchableOpacity
+                    key={news.id}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/news-detail',
+                        params: {
+                          title: news.title,
+                          image: news.image,
+                          mainDescription: news.mainDescription,
+                          subDescription: news.subDescription,
+                        },
+                      })
+                    }
+                  >
+                    <View style={styles.newsCard}>
+                      <ImageBackground
+                        source={{ uri: news.image }}
+                        style={styles.newsImage}
+                        imageStyle={{ borderRadius: 12 }}
+                      >
+                        <View style={styles.newsOverlay}>
+                          <Text style={styles.newsTitle}>{news.title}</Text>
+                          <Text style={styles.newsDescription}>{news.mainDescription}</Text>
+                        </View>
+                      </ImageBackground>
+                    </View>
+                  </TouchableOpacity>
+                ))
+            }
+          </ScrollView>
         </ScrollView>
-      </ScrollView>
+      )}
 
       {/* Hoşgeldin Modal */}
       <Modal visible={welcomeModalVisible} transparent animationType="fade">
