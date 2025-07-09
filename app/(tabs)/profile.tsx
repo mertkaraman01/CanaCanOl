@@ -23,6 +23,7 @@ export default function ProfileScreen() {
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
   const [totalTransferred, setTotalTransferred] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
+  const [patiPuan, setPatiPuan] = useState(0);
 
 
   // Refetch on screen focus
@@ -34,33 +35,53 @@ export default function ProfileScreen() {
         if (user) {
           setUserId(user.uid);
           let storedName = await AsyncStorage.getItem('nickname');
-          let storedTotal = await AsyncStorage.getItem('totalPatiPuanTransferred');
-          let totalTransferredValue: number | null = null;
-          if (storedTotal !== null && !isNaN(parseInt(storedTotal))) {
-            totalTransferredValue = parseInt(storedTotal);
-            console.log('Async Stored total:', totalTransferredValue);
-          } else {
-            // If not in AsyncStorage, fetch from Firestore and cache
+          let storedTotalPatiPuanSpent = await AsyncStorage.getItem('totalPatiPuanTransferred');
+          let storedPatiPuan = await AsyncStorage.getItem('patiPuan');
+          let totalSpentValue: number | null = null;
+          let patiPuanValue: number | null = null;
+          if (storedTotalPatiPuanSpent !== null && !isNaN(parseInt(storedTotalPatiPuanSpent))) {
+            totalSpentValue = parseInt(storedTotalPatiPuanSpent);
+            console.log('Async Stored totalPatiPuanTransferred:', totalSpentValue);
+          }
+          if (storedPatiPuan !== null && !isNaN(parseInt(storedPatiPuan))) {
+            patiPuanValue = parseInt(storedPatiPuan);
+            console.log('Async Stored patiPuan:', patiPuanValue);
+          }
+          // If either value is missing, fetch from Firestore and cache
+          if (totalSpentValue === null || patiPuanValue === null || !storedName) {
             const userDoc = await getDoc(doc(db, 'users', user.uid));
             if (userDoc.exists()) {
-              const firestoreTotal = userDoc.data().totalPatiPuanTransferred;
-              if (typeof firestoreTotal === 'number') {
-                await AsyncStorage.setItem('totalPatiPuanTransferred', firestoreTotal.toString());
-                totalTransferredValue = firestoreTotal;
-              } else {
-                totalTransferredValue = 0;
+              if (totalSpentValue === null) {
+                const firestoreTotal = userDoc.data().totalPatiPuanTransferred;
+                if (typeof firestoreTotal === 'number') {
+                  await AsyncStorage.setItem('totalPatiPuanTransferred', firestoreTotal.toString());
+                  totalSpentValue = firestoreTotal;
+                } else {
+                  totalSpentValue = 0;
+                }
+              }
+              if (patiPuanValue === null) {
+                const firestorePatiPuan = userDoc.data().patiPuan;
+                if (typeof firestorePatiPuan === 'number') {
+                  await AsyncStorage.setItem('patiPuan', firestorePatiPuan.toString());
+                  patiPuanValue = firestorePatiPuan;
+                } else {
+                  patiPuanValue = 0;
+                }
               }
               if (!storedName) {
                 storedName = userDoc.data().name;
                 await AsyncStorage.setItem('nickname', storedName || '');
               }
             } else {
-              totalTransferredValue = 0;
+              if (totalSpentValue === null) totalSpentValue = 0;
+              if (patiPuanValue === null) patiPuanValue = 0;
             }
           }
           if (isActive) {
             setNickname(storedName || '');
-            setTotalTransferred(totalTransferredValue ?? 0);
+            setTotalTransferred(totalSpentValue ?? 0);
+            setPatiPuan(patiPuanValue ?? 0);
           }
         } else {
           router.replace('/signIn');
@@ -107,17 +128,10 @@ export default function ProfileScreen() {
           >
             <ProfileCard
               icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
-              title="0 PatiPuan"
+              title={`${patiPuan.toLocaleString()} PatiPuan`}
               subtitle="Aktarmak İçin Hazır"
               buttonText="Aktar"
-              onPress={() => console.log('Aktar')}
-            />
-            <ProfileCard
-              icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
-              title="Henüz Mutlu Patin"
-              subtitle="yok"
-              buttonText="Hemen Oluştur"
-              onPress={() => console.log('Oluştur')}
+              onPress={() => router.replace('/(tabs)')}
             />
             <ProfileCard
               icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
 import { getAuth } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ImageBackground,
   Modal,
@@ -25,11 +25,35 @@ export default function PatiPuanAktarma() {
 
   const goal = parsedData.goal;
   const progress = collected / goal;
-const [lastTransferred, setLastTransferred] = useState(0);
+
+  const [lastTransferred, setLastTransferred] = useState(0);
+  const [userPatiPuan, setUserPatiPuan] = useState<number | null>(null);
+
+  // Fetch user's current patiPuan from Firestore on mount
+  useEffect(() => {
+    const fetchUserPatiPuan = async () => {
+      const user = getAuth().currentUser;
+      if (user) {
+        const userRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userRef);
+        if (userDoc.exists() && typeof userDoc.data().patiPuan === 'number') {
+          setUserPatiPuan(userDoc.data().patiPuan);
+        } else {
+          setUserPatiPuan(0);
+        }
+      }
+    };
+    fetchUserPatiPuan();
+  }, []);
 
  const handleTransfer = async () => {
+  console.log(userPatiPuan, 'Old userPatiPuan');
   const numericAmount = parseInt(amount);
-  if (!isNaN(numericAmount) && numericAmount > 0) {
+  if (!isNaN(numericAmount) && numericAmount > 0 && userPatiPuan !== null) {
+    if (numericAmount > userPatiPuan) {
+      alert(`Yeterli PatiPuan yok! Mevcut: ${userPatiPuan.toLocaleString()}`);
+      return;
+    }
     setCollected((prev: number) => Math.min(prev + numericAmount, goal));
     setAmount('');
     setLastTransferred(numericAmount);
@@ -39,6 +63,7 @@ const [lastTransferred, setLastTransferred] = useState(0);
       // 1. Update Firestore
       const user = getAuth().currentUser;
       let newTotal = numericAmount;
+      let newPatiPuan = userPatiPuan - numericAmount;
       if (user) {
         const userRef = doc(db, 'users', user.uid);
         const userDoc = await getDoc(userRef);
@@ -49,10 +74,14 @@ const [lastTransferred, setLastTransferred] = useState(0);
         newTotal = firestoreTotal + numericAmount;
         await updateDoc(userRef, {
           totalPatiPuanTransferred: newTotal,
+          patiPuan: newPatiPuan,
         });
       }
       // 2. Update AsyncStorage
       await AsyncStorage.setItem('totalPatiPuanTransferred', newTotal.toString());
+      await AsyncStorage.setItem('patiPuan', newPatiPuan.toString());
+      setUserPatiPuan(newPatiPuan);
+      console.log(userPatiPuan, 'New userPatiPuan');
     } catch (error) {
       console.error('Toplam PatiPuan güncellenemedi:', error);
     }
