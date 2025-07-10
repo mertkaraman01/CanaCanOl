@@ -23,28 +23,22 @@ export default function KumbaraCard({ data }) {
         imageStyle={styles.imageRadius}
       >
         <View style={styles.imageOverlay}>
-          <Text style={styles.cardTopTitle}>YATAŞ BEDDING</Text>
-          <Text style={styles.cardSubtitle}>İzle – Besle Kumbarası</Text>
+          <Text style={styles.cardTopTitle}>{data.title}</Text>
         </View>
       </ImageBackground>
 
       <View style={styles.content}>
-        <Text style={styles.title}>{data.title}</Text>
-
         <View style={styles.row}>
           <Text style={styles.label}>Toplanan</Text>
           <Text style={styles.value}>{data.collected.toLocaleString()} PatiPuan</Text>
         </View>
-
         <View style={styles.row}>
           <Text style={styles.label}>Gereken</Text>
           <Text style={styles.value}>{data.goal.toLocaleString()} PatiPuan</Text>
         </View>
-
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
         </View>
-
         <TouchableOpacity
           style={styles.button}
           onPress={handlePress}
@@ -59,7 +53,7 @@ export default function KumbaraCard({ data }) {
 const styles = StyleSheet.create({
   card: {
     width: 260,
-    height: 400,
+    height: 350,
     borderRadius: 16,
     backgroundColor: '#fff',
     marginRight: 16,
@@ -87,7 +81,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 16,
   },
   cardTopTitle: {
-    color: '#F46262',
+    color: '#fff',
     fontWeight: 'bold',
     fontSize: 13,
   },
@@ -97,7 +91,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: 'flex-start',
     paddingHorizontal: 12,
     paddingBottom: 20,
     paddingTop: 10,

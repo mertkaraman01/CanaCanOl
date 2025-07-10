@@ -64,15 +64,16 @@ export default function HomeScreen() {
       const kumbaraCol = collection(db, 'kumbaras');
       const kumbaraSnapshot = await getDocs(kumbaraCol);
       const kumbaraArr = kumbaraSnapshot.docs.map(docSnap => {
-        const data = docSnap.data();
-        return {
-          id: docSnap.id,
-          image: data.image,
-          title: data.title,
-          collected: data.collected,
-          goal: data.goal,
-        };
-      });
+          const data = docSnap.data();
+          return {
+            id: docSnap.id,
+            image: data.image,
+            title: data.title,
+            collected: data.collected,
+            goal: data.goal,
+            highlighted: data.highlighted,
+          };
+        }).filter(kumbara => kumbara.highlighted === true);
       setKumbaraList(kumbaraArr);
     } catch (e) {
       console.error('Kumbara fetch error:', e);

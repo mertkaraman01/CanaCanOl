@@ -33,6 +33,7 @@ export default function SignUp() {
         name,
         totalPatiPuanTransferred: 0,
         patiPuan: 0,
+        favoriteKumbaras: [],
       });
       setShowNameModal(false);
       router.replace('/(tabs)');
