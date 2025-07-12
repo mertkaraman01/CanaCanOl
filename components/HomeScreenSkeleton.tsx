@@ -46,7 +46,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingTop: 30,
   },
-  // header removed
   storyRow: {
     flexDirection: 'row',
     marginLeft: 16,

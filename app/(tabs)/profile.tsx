@@ -27,9 +27,7 @@ export default function ProfileScreen() {
   const [patiPuan, setPatiPuan] = useState(0);
   const [loading, setLoading] = useState(true);
 
-
-  // Refetch on screen focus
-  useFocusEffect(
+  useFocusEffect(              // Refetch from AsyncStorage or firestore on profile tab focus
     useCallback(() => {
       let isActive = true;
       setLoading(true);
@@ -50,7 +48,7 @@ export default function ProfileScreen() {
             patiPuanValue = parseInt(storedPatiPuan);
             console.log('Async Stored patiPuan:', patiPuanValue);
           }
-          // If either value is missing, fetch from Firestore and cache
+          // If either value is missing, fetch from Firestore and set to AsyncStorage
           if (totalSpentValue === null || patiPuanValue === null || !storedName) {
             const userDoc = await getDoc(doc(db, 'users', user.uid));
             if (userDoc.exists()) {

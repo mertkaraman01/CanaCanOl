@@ -26,8 +26,7 @@ export default function RootLayout() {
     return () => clearTimeout(timeout);
   }, []);
 
-  // Check Firebase Auth state once on mount
-  useEffect(() => {
+  useEffect(() => {      // Check Firebase Auth state once on mount
     const unsubscribe = onAuthStateChanged(getAuth(), (user) => {
       setIsLoggedIn(!!user);
       setAuthChecked(true);

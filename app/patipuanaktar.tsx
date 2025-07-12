@@ -29,8 +29,7 @@ export default function PatiPuanAktarma() {
   const [lastTransferred, setLastTransferred] = useState(0);
   const [userPatiPuan, setUserPatiPuan] = useState<number | null>(null);
 
-  // Fetch user's current patiPuan from Firestore on mount
-  useEffect(() => {
+  useEffect(() => {                           // Fetch user's current patiPuan from Firestore on mount
     const fetchUserPatiPuan = async () => {
       const user = getAuth().currentUser;
       if (user) {
@@ -59,8 +58,7 @@ export default function PatiPuanAktarma() {
     setLastTransferred(numericAmount);
     setThanksVisible(true);
 
-    try {
-      // 1. Update Firestore (user)
+    try {                                    //Update Firestore user patipuan and total transferred
       const user = getAuth().currentUser;
       let newTotal = numericAmount;
       let newPatiPuan = userPatiPuan - numericAmount;
@@ -76,11 +74,8 @@ export default function PatiPuanAktarma() {
           totalPatiPuanTransferred: newTotal,
           patiPuan: newPatiPuan,
         });
-
-        // 2. Update Firestore (kumbara's collected)
-        if (parsedData && parsedData.id) {
+        if (parsedData && parsedData.id) {                      //Update Firestore kumbara's collected amount
           const kumbaraRef = doc(db, 'kumbaras', parsedData.id);
-          // Fetch current collected value to avoid race conditions
           const kumbaraDoc = await getDoc(kumbaraRef);
           let currentCollected = 0;
           if (kumbaraDoc.exists() && typeof kumbaraDoc.data().collected === 'number') {
@@ -90,8 +85,7 @@ export default function PatiPuanAktarma() {
           await updateDoc(kumbaraRef, { collected: newCollected });
         }
       }
-      // 3. Update AsyncStorage
-      await AsyncStorage.setItem('totalPatiPuanTransferred', newTotal.toString());
+      await AsyncStorage.setItem('totalPatiPuanTransferred', newTotal.toString());  //Update AsyncStorage of user
       await AsyncStorage.setItem('patiPuan', newPatiPuan.toString());
       setUserPatiPuan(newPatiPuan);
       console.log(userPatiPuan, 'New userPatiPuan');

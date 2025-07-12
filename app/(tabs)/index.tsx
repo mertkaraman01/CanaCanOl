@@ -19,8 +19,6 @@ import KumbaraCard from '../../components/KumbaraCard';
 import PatiliDukkanCard from '../../components/PatiliDukkanCard';
 import StoryView from '../../components/StoryView';
 
-// Kumbara list and news will be fetched from Firestore
-
 const shopItems = [
   {
     id: '1',
@@ -54,7 +52,6 @@ export default function HomeScreen() {
     mainDescription: string;
   };
   const [kumbaraList, setKumbaraList] = useState<Kumbara[]>([]);
-  //const [loadingKumbaras, setLoadingKumbaras] = useState(true);
   const [newsList, setNewsList] = useState<News[]>([]);
   const [loadingNews, setLoadingNews] = useState(true);
   const router = useRouter();

@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FAFAFA', // A softer white for a modern, minimalist background
+    backgroundColor: '#FAFAFA',
   },
   title: {
     fontSize: 28,
@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
   textInput: {
     height: 50,
     width: '90%',
-    backgroundColor: '#FFFFFF', // A clean white background for the input field
-    borderColor: '#E8EAF6', // A very light indigo border for subtle contrast
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E8EAF6',
     borderWidth: 2,
     borderRadius: 15,
     marginVertical: 15,

@@ -8,17 +8,6 @@ const SplashScreen = () => {
   const animatedValues = useRef(letters.map(() => new Animated.Value(0))).current;
 
   useEffect(() => {
- /*const clearAllTestData = async () => {
-     try {
-       await AsyncStorage.clear();
-       console.log('✅ Tüm veriler temizlendi');
-     } catch (e) {
-       console.error('❌ Temizleme hatası:', e);
-     }
-   };
-
-   clearAllTestData();*/
-
     // Logo fade-in
     Animated.timing(logoOpacity, {
       toValue: 1,
