@@ -6,6 +6,7 @@ import { db } from '../../FirebaseConfig';
 import Header from '../../components/Header';
 import KumbaraCardList from '../../components/KumbaraCardList';
 import KumbaraCardListSkeleton from '../../components/KumbaraCardListSkeleton';
+import { useFavorites } from '../../hooks/useFavorites';
 
 const CATEGORY_TABS = [
   { key: 'favorites', label: 'Favoriler' },
@@ -26,8 +27,10 @@ type Kumbara = {
 
 export default function KumbaralarScreen() {
   const [kumbaras, setKumbaras] = useState<Kumbara[]>([]);
+  const [kumbarasFavorites, setKumbarasFavorites] = useState<Kumbara[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('kurumsal');
   const [loading, setLoading] = useState(true);
+  const { favoriteIds, toggleFavorite, loading: favoriteLoading } = useFavorites();
 
   const fetchKumbaras = useCallback(async () => {
     setLoading(true);
@@ -55,23 +58,24 @@ export default function KumbaralarScreen() {
     }
   }, []);
 
-
-  // Fetch on tab focus
-  useFocusEffect(
+  useFocusEffect(       // Fetch from firestore on tab focus
     useCallback(() => {
       fetchKumbaras();
     }, [fetchKumbaras])
   );
-
-  // Fetch on category change
-  useEffect(() => {
+  useEffect(() => {       // Fetch from firestore on category change
     fetchKumbaras();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategory]);
 
-  // Filter by selected category (except favorites, which will be handled later)
-  const filteredKumbaras = selectedCategory === 'favorites'
-    ? [] // TODO: show favorites later
+  useEffect(() => {        // Update favorites list when favoriteIds or kumbaras change
+    if (!favoriteIds) return;
+    const favs = kumbaras.filter(k => favoriteIds.includes(k.id));
+    setKumbarasFavorites(favs);
+  }, [favoriteIds, kumbaras]);
+
+  const filteredKumbaras = selectedCategory === 'favorites' // Filter by selected category
+    ? kumbarasFavorites
     : kumbaras.filter(k => (k.category || '').toLowerCase() === selectedCategory);
 
   return (
@@ -102,7 +106,13 @@ export default function KumbaralarScreen() {
           <Text style={{ marginTop: 40, textAlign: 'center', color: '#888' }}>Hiç kumbara bulunamadı.</Text>
         ) : (
           filteredKumbaras.map(item => (
-            <KumbaraCardList key={item.id} data={item} />
+            <KumbaraCardList
+              key={item.id}
+              data={item}
+              isFavorite={favoriteIds.includes(item.id)}
+              toggleFavorite={toggleFavorite}
+              favoriteLoading={favoriteLoading}
+            />
           ))
         )}
       </ScrollView>

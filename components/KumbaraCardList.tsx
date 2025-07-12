@@ -1,8 +1,13 @@
+
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
-export default function KumbaraCardList({ data }: { data: any }) {
+export default function KumbaraCardList({ data, isFavorite, toggleFavorite, favoriteLoading }: {
+  data: any,
+  isFavorite: boolean,
+  toggleFavorite: (id: string) => void,
+  favoriteLoading?: boolean
+}) {
   const router = useRouter();
   const progress = data.collected / data.goal;
 
@@ -24,8 +29,8 @@ export default function KumbaraCardList({ data }: { data: any }) {
         <View style={styles.headerTextCol}>
           <Text style={styles.title} numberOfLines={3} ellipsizeMode="tail">{data.title}</Text>
         </View>
-        <TouchableOpacity style={styles.favoriteBtn}>
-          <Text style={styles.favoriteStar}>☆</Text>
+        <TouchableOpacity style={styles.favoriteBtn} onPress={() => toggleFavorite(data.id)} disabled={favoriteLoading}>
+          <Text style={[styles.favoriteStar, isFavorite && { color: '#F46262' }]}>{isFavorite ? '★' : '☆'}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.infoRowVertical}>
