@@ -10,11 +10,19 @@ export default function Login() {
 
   const signIn = async () => {
     try {
-        const user = await signInWithEmailAndPassword(auth, email, password);
-        if (user) router.replace('/(tabs)'); // Redirect to home screen on successful sign-in
+      const user = await signInWithEmailAndPassword(auth, email, password);
+      if (user) router.replace('/(tabs)');     // Redirect to the main app screen after successful login
     } catch (error: any) {
-        console.log(error)
-        alert('Sign in failed: ' + error.message);
+      console.log(error);
+      if (error.code === 'auth/invalid-email') {
+        alert('Geçersiz e-posta adresi.');
+      } else if (error.code === 'auth/missing-password') {
+        alert('Şifre gerekli.');
+      } else if (error.code === 'auth/invalid-credential') {
+        alert('E-posta veya Şifre hatalı.');
+      } else {
+        alert('Giriş başarısız: ' + error.message);
+      }
     }
   };
 

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import React, { useState } from 'react';
 import { Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -10,6 +10,8 @@ export default function SignUp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showNameModal, setShowNameModal] = useState(false);
+  const [showVerifyModal, setShowVerifyModal] = useState(false);
+  const [pendingUser, setPendingUser] = useState<any>(null);
   const [name, setName] = useState('');
   const [createdUserId, setCreatedUserId] = useState<string | null>(null);
 
@@ -17,12 +19,37 @@ export default function SignUp() {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       if (userCredential && userCredential.user) {
+        await sendEmailVerification(userCredential.user);
+        setPendingUser(userCredential.user);
+        setShowVerifyModal(true);
         setCreatedUserId(userCredential.user.uid);
-        setShowNameModal(true);
       }
     } catch (error: any) {
       console.log(error);
-      alert('Sign up failed: ' + error.message);
+      if (error.code === 'auth/invalid-email') {
+        alert('Geçersiz e-posta adresi. Lütfen geçerli bir e-posta girin.');
+      } else if (error.code === 'auth/weak-password') {
+        alert('Şifre çok zayıf. Şifreniz en az 6 karakter olmalı.');
+      } else if (error.code === 'auth/missing-email') {
+        alert('E-posta adresi gerekli.');
+      } else if (error.code === 'auth/missing-password') {
+        alert('Şifre gerekli.');
+      } else if (error.code === 'auth/email-already-in-use') {
+        alert('Bu e-posta adresi zaten kullanılıyor.');
+      } else {
+        alert('Kayıt başarısız: ' + error.message);
+      }
+    }
+  };
+
+  const checkEmailVerified = async () => {
+    if (!pendingUser) return;
+    await pendingUser.reload();
+    if (pendingUser.emailVerified) {
+      setShowVerifyModal(false);
+      setShowNameModal(true);
+    } else {
+      alert('E-posta adresiniz henüz doğrulanmadı. Lütfen e-postanızı kontrol edin.');
     }
   };
 
@@ -55,6 +82,21 @@ export default function SignUp() {
       <TouchableOpacity style={styles.button} onPress={signUp}>
         <Text style={styles.text}>Üye Ol</Text>
       </TouchableOpacity>
+
+      {/* Email Verification Modal */}
+      <Modal visible={showVerifyModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>E-posta adresinizi doğrulayın</Text>
+            <Text style={{ textAlign: 'center', marginBottom: 16 }}>
+              Lütfen e-posta adresinize gönderilen doğrulama linkine tıklayın. Doğruladıktan sonra devam edebilirsiniz.
+            </Text>
+            <TouchableOpacity style={styles.saveButton} onPress={checkEmailVerified}>
+              <Text style={styles.saveButtonText}>Doğruladım, devam et</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Name Modal */}
       <Modal visible={showNameModal} transparent animationType="slide">
