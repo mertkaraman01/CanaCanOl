@@ -1,5 +1,7 @@
 import { Video } from 'expo-av';
-import React, { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { collection, getDocs } from 'firebase/firestore';
+import React, { useCallback, useState } from 'react';
 import {
   Dimensions,
   FlatList,
@@ -11,37 +13,46 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { db } from '../FirebaseConfig';
 
 const screenWidth = Dimensions.get('window').width;
 //const screenHeight = Dimensions.get('window').height;
-
-const categories = [
-  {
-    id: '1',
-    title: 'Besleme',
-    icon: '🐶',
-    media: [
-      { type: 'image', uri: 'https://picsum.photos/400/600?random=1' },
-      { type: 'image', uri: 'https://picsum.photos/400/600?random=2' },
-      { type: 'image', uri: 'https://picsum.photos/400/600?random=3' },
-      { type: 'video', uri: 'https://www.w3schools.com/html/mov_bbb.mp4' },
-    ],
-  },
-  {
-    id: '2',
-    title: 'Kısırlaştırma',
-    icon: '🐱',
-    media: [
-      { type: 'image', uri: 'https://picsum.photos/400/600?random=4' },
-      { type: 'image', uri: 'https://picsum.photos/400/600?random=5' },
-    ],
-  },
-];
 
 export default function StoryView() {
   const [visible, setVisible] = useState(false);
   const [activeMedia, setActiveMedia] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [stories, setStories] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchStories = useCallback(async () => {
+    setLoading(true);
+    try {
+      const storiesCol = collection(db, 'stories');
+      const storiesSnapshot = await getDocs(storiesCol);
+      const storiesArr = storiesSnapshot.docs.map(docSnap => {
+        const data = docSnap.data();
+        return {
+          id: docSnap.id,
+          title: data.title,
+          icon: data.icon,
+          media: data.media || [],
+        };
+      });
+      setStories(storiesArr);
+    } catch (e) {
+      console.error('Stories fetch error:', e);
+      setStories([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchStories();
+    }, [fetchStories])
+  );
 
   const openStory = (media) => {
     setActiveMedia(media);
@@ -76,21 +87,29 @@ export default function StoryView() {
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={categories}
-        keyExtractor={(item) => item.id}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <TouchableOpacity style={styles.item} onPress={() => openStory(item.media)}>
-            <View style={styles.iconWrapper}>
-              <Text style={styles.icon}>{item.icon}</Text>
-            </View>
-            <Text style={styles.title}>{item.title}</Text>
-          </TouchableOpacity>
-        )}
-      />
+      {loading ? (
+        <View style={styles.storyRow}>
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <View key={idx} style={styles.storyCircle} />
+        ))}
+        </View>
+      ) : (
+        <FlatList
+          data={stories}
+          keyExtractor={(item) => item.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => (
+            <TouchableOpacity style={styles.item} onPress={() => openStory(item.media)}>
+              <View style={styles.iconWrapper}>
+                <Text style={styles.icon}>{item.icon}</Text>
+              </View>
+              <Text style={styles.title}>{item.title}</Text>
+            </TouchableOpacity>
+          )}
+        />
+      )}
 
      <Modal visible={visible} transparent={false}>
   <Pressable style={styles.modalContainer} onPress={handlePress}>
@@ -142,6 +161,18 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 30,
+  },
+  storyRow: {
+    flexDirection: 'row',
+    marginLeft: 16,
+    marginBottom: 20,
+  },
+  storyCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#e0e0e0',
+    marginRight: 16,
   },
   title: {
     fontSize: 12,
