@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
 import { auth } from '../FirebaseConfig';
@@ -10,8 +10,15 @@ export default function Login() {
 
   const signIn = async () => {
     try {
-      const user = await signInWithEmailAndPassword(auth, email, password);
-      if (user) router.replace('/(tabs)');     // Redirect to the main app screen after successful login
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      if (userCredential && userCredential.user) {
+        if (userCredential.user.emailVerified) {
+          router.replace('/(tabs)');                  // Navigate to the main app if email is verified
+        } else {
+          await signOut(auth);
+          alert('Lütfen e-posta adresinizi doğrulayın.');
+        }
+      }
     } catch (error: any) {
       console.log(error);
       if (error.code === 'auth/invalid-email') {

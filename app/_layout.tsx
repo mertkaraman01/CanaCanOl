@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import 'react-native-reanimated';
 
@@ -27,8 +27,18 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {      // Check Firebase Auth state once on mount
-    const unsubscribe = onAuthStateChanged(getAuth(), (user) => {
-      setIsLoggedIn(!!user);
+    const auth = getAuth();
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        if (user.emailVerified) {
+          setIsLoggedIn(true);
+        } else {
+          await signOut(auth);
+          setIsLoggedIn(false);
+        }
+      } else {
+        setIsLoggedIn(false);
+      }
       setAuthChecked(true);
     });
     return () => unsubscribe();
