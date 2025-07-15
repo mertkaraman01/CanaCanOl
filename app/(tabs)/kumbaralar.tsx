@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { collection, getDocs } from 'firebase/firestore';
-import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { db } from '../../FirebaseConfig';
 import Header from '../../components/Header';
 import KumbaraCardList from '../../components/KumbaraCardList';
@@ -31,6 +31,7 @@ export default function KumbaralarScreen() {
   const [selectedCategory, setSelectedCategory] = useState('kurumsal');
   const [loading, setLoading] = useState(true);
   const { favoriteIds, toggleFavorite, loading: favoriteLoading } = useFavorites();
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   const fetchKumbaras = useCallback(async () => {
     setLoading(true);
@@ -74,9 +75,19 @@ export default function KumbaralarScreen() {
     setKumbarasFavorites(favs);
   }, [favoriteIds, kumbaras]);
 
-  const filteredKumbaras = selectedCategory === 'favorites' // Filter by selected category
+  const filteredKumbaras = selectedCategory === 'favorites'
     ? kumbarasFavorites
     : kumbaras.filter(k => (k.category || '').toLowerCase() === selectedCategory);
+
+  // Animate fade when category changes
+  useEffect(() => {
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  },);
 
   return (
     <View style={styles.container}>
@@ -95,7 +106,7 @@ export default function KumbaralarScreen() {
           </TouchableOpacity>
         ))}
       </View>
-      <ScrollView contentContainerStyle={styles.kumbarasList}>
+      <Animated.ScrollView contentContainerStyle={styles.kumbarasList} style={{ opacity: fadeAnim }}>
         {loading ? (
           <>
             <KumbaraCardListSkeleton />
@@ -115,7 +126,7 @@ export default function KumbaralarScreen() {
             />
           ))
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
