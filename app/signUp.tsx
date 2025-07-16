@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import React, { useState } from 'react';
 import { Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -21,8 +21,8 @@ export default function SignUp() {
       if (userCredential && userCredential.user) {
         await sendEmailVerification(userCredential.user);
         setPendingUser(userCredential.user);
-        setShowVerifyModal(true);
         setCreatedUserId(userCredential.user.uid);
+        setShowVerifyModal(true);
       }
     } catch (error: any) {
       console.log(error);
@@ -56,6 +56,8 @@ export default function SignUp() {
   const handleSaveName = async () => {               //save name and create user document in Firestore
     if (!name.trim() || !createdUserId) return;
     try {
+      // Sign the user in to ensure Firestore permissions
+      await signInWithEmailAndPassword(auth, email, password);
       await setDoc(doc(db, 'users', createdUserId), {
         name,
         email,
@@ -78,7 +80,7 @@ export default function SignUp() {
         </TouchableOpacity>
       </View>
       <Text style={styles.title}>CanaCanOl</Text>
-      <TextInput style={styles.textInput} placeholder="örnek@gmail.com" value={email} onChangeText={setEmail} />
+      <TextInput style={styles.textInput} autoCapitalize="none" placeholder="örnek@gmail.com" value={email} onChangeText={setEmail} />
       <TextInput style={styles.textInput} placeholder="Şifre" value={password} onChangeText={setPassword} secureTextEntry />
       <TouchableOpacity style={styles.button} onPress={signUp}>
         <Text style={styles.text}>Üye Ol</Text>

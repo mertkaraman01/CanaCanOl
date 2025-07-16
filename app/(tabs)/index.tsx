@@ -237,7 +237,7 @@ export default function HomeScreen() {
       <Modal visible={welcomeModalVisible} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>👋 Hoşgeldin, {nickname}!</Text>
+            <Text style={styles.modalTitle}>👋 Hoşgeldin {nickname}!</Text>
             <TouchableOpacity style={styles.saveButton} onPress={() => setWelcomeModalVisible(false)}>
               <Text style={styles.saveButtonText}>Kapat</Text>
             </TouchableOpacity>
