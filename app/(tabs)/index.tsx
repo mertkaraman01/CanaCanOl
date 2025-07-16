@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ImageBackground,
@@ -9,6 +9,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -37,6 +38,10 @@ const shopItems = [
 export default function HomeScreen() {
   const [nickname, setNickname] = useState('');
   const [welcomeModalVisible, setWelcomeModalVisible] = useState(false);
+  const [pendingUserId, setPendingUserId] = useState<string | null>(null);
+  const [pendingUserEmail, setPendingUserEmail] = useState<string | null>(null);
+  const [showNameModal, setShowNameModal] = useState(false);
+  const [name, setName] = useState('');
   type Kumbara = {
     id: string;
     image: string;
@@ -123,6 +128,12 @@ export default function HomeScreen() {
             storedName = userDoc.data().name;
             await AsyncStorage.setItem('nickname', storedName || '');
           }
+          else {
+            console.log('User document not found in Firestore');
+            setPendingUserId(user.uid);
+            setPendingUserEmail(user.email);
+            setShowNameModal(true);
+          }
         }
         setNickname(storedName || '');
         // Show welcome modal if not shown today
@@ -138,7 +149,23 @@ export default function HomeScreen() {
     });
     return () => unsubscribe();
   }, [router]);
-
+  
+  const handleSaveName = async () => {               //save name and create user document in Firestore
+      if (!name.trim() || !pendingUserId) return;
+      try {
+        await setDoc(doc(db, 'users', pendingUserId), {
+          name,
+          email: pendingUserEmail,
+          totalPatiPuanTransferred: 0,
+          patiPuan: 0,
+          favoriteKumbaras: [],
+        });
+        setShowNameModal(false);
+        router.replace('/(tabs)');
+      } catch (error: any) {
+        alert('Kullanıcı kaydedilemedi: ' + error.message);
+      }
+    };
   return (
     <>
       {loadingNews ? (
@@ -213,6 +240,24 @@ export default function HomeScreen() {
             <Text style={styles.modalTitle}>👋 Hoşgeldin, {nickname}!</Text>
             <TouchableOpacity style={styles.saveButton} onPress={() => setWelcomeModalVisible(false)}>
               <Text style={styles.saveButtonText}>Kapat</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Name Modal */}
+      <Modal visible={showNameModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Adınızı girin</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Adınız"
+              value={name}
+              onChangeText={setName}
+            />
+            <TouchableOpacity style={styles.saveButton} onPress={handleSaveName}>
+              <Text style={styles.saveButtonText}>Kaydet</Text>
             </TouchableOpacity>
           </View>
         </View>

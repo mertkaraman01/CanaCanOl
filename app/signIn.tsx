@@ -1,19 +1,34 @@
 import { router } from 'expo-router';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
-import { auth } from '../FirebaseConfig';
+import { Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { auth, db } from '../FirebaseConfig';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [forgotModalVisible, setForgotModalVisible] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [showNameModal, setShowNameModal] = useState(false);
+  const [name, setName] = useState('');
+  const [pendingUserId, setPendingUserId] = useState<string | null>(null);
 
   const signIn = async () => {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       if (userCredential && userCredential.user) {
         if (userCredential.user.emailVerified) {
-          router.replace('/(tabs)');                  // Navigate to the main app if email is verified
+          // Check if Firestore user exists
+          const userId = userCredential.user.uid;
+          const userDocRef = doc(db, 'users', userId);
+          const userDoc = await getDoc(userDocRef);
+          if (!userDoc.exists()) {
+            setPendingUserId(userId);
+            setShowNameModal(true);
+          } else {
+            router.replace('/(tabs)');
+          }
         } else {
           await signOut(auth);
           alert('Lütfen e-posta adresinizi doğrulayın.');
@@ -33,10 +48,52 @@ export default function Login() {
     }
   };
 
+  const handleSaveName = async () => {               //save name and create user document in Firestore
+    if (!name.trim() || !pendingUserId) return;
+    try {
+      await setDoc(doc(db, 'users', pendingUserId), {
+        name,
+        email,
+        totalPatiPuanTransferred: 0,
+        patiPuan: 0,
+        favoriteKumbaras: [],
+      });
+      setShowNameModal(false);
+      router.replace('/(tabs)');
+    } catch (error: any) {
+      alert('Kullanıcı kaydedilemedi: ' + error.message);
+    }
+  };
+
+  const handleForgotPassword = () => {
+    setForgotModalVisible(true);
+    setForgotEmail('');
+  };
+
+  const handleSendResetEmail = async () => {
+    if (!forgotEmail) {
+      alert('Lütfen e-posta adresinizi girin.');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, forgotEmail);
+      alert('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.');
+      setForgotModalVisible(false);
+    } catch (error: any) {
+      if (error.code === 'auth/invalid-email') {
+        alert('Geçersiz e-posta adresi.');
+      } else if (error.code === 'auth/user-not-found') {
+        alert('Bu e-posta ile kayıtlı kullanıcı bulunamadı.');
+      } else {
+        alert('Şifre sıfırlama başarısız: ' + error.message);
+      }
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>CanaCanOl</Text>
-      <TextInput style={styles.textInput} placeholder="örnek@gmail.com" value={email} onChangeText={setEmail} />
+      <TextInput style={styles.textInput} autoCapitalize="none" placeholder="örnek@gmail.com" value={email} onChangeText={setEmail} />
       <TextInput style={styles.textInput} placeholder="Şifre" value={password} onChangeText={setPassword} secureTextEntry/>
       <TouchableOpacity style={styles.button} onPress={signIn}>
         <Text style={styles.text}>Giriş yap</Text>
@@ -44,11 +101,74 @@ export default function Login() {
       <TouchableOpacity style={styles.button} onPress={() => router.replace('/signUp')}>
         <Text style={styles.text}>Hesap Oluştur</Text>
       </TouchableOpacity>
+      <TouchableOpacity style={[styles.button, { backgroundColor: '#4CAF50' }]} onPress={handleForgotPassword}>
+        <Text style={styles.text}>Şifremi Unuttum</Text>
+      </TouchableOpacity>
+
+      {/* Forgot Password Modal */}
+      <Modal visible={forgotModalVisible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Şifre Sıfırlama</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="E-posta adresinizi girin"
+              value={forgotEmail}
+              onChangeText={setForgotEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <TouchableOpacity style={[styles.button, { backgroundColor: '#4CAF50', marginVertical: 0 }]} onPress={handleSendResetEmail}>
+              <Text style={styles.text}>Sıfırlama Linki Gönder</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.button, { backgroundColor: '#FF0000', marginVertical: 15 }]} onPress={() => setForgotModalVisible(false)}>
+              <Text style={styles.text}>İptal</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Name Modal */}
+      <Modal visible={showNameModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Adınızı girin</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Adınız"
+              value={name}
+              onChangeText={setName}
+            />
+            <TouchableOpacity style={[styles.button, { backgroundColor: '#4CAF50', marginVertical: 0 }]} onPress={handleSaveName}>
+              <Text style={styles.text}>Kaydet</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 24,
+    borderRadius: 12,
+    width: '85%',
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    color: '#F46262',
+  },
   container: {
     flex: 1,
     justifyContent: 'center',

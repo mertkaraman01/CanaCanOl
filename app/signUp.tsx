@@ -53,11 +53,12 @@ export default function SignUp() {
     }
   };
 
-  const handleSaveName = async () => {
+  const handleSaveName = async () => {               //save name and create user document in Firestore
     if (!name.trim() || !createdUserId) return;
     try {
       await setDoc(doc(db, 'users', createdUserId), {
         name,
+        email,
         totalPatiPuanTransferred: 0,
         patiPuan: 0,
         favoriteKumbaras: [],
@@ -65,7 +66,7 @@ export default function SignUp() {
       setShowNameModal(false);
       router.replace('/(tabs)');
     } catch (error: any) {
-      alert('Failed to save name: ' + error.message);
+      alert('Kullanıcı kaydedilemedi: ' + error.message);
     }
   };
 
@@ -102,10 +103,10 @@ export default function SignUp() {
       <Modal visible={showNameModal} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Adını gir</Text>
+            <Text style={styles.modalTitle}>Adınızı girin</Text>
             <TextInput
               style={styles.input}
-              placeholder="Adın"
+              placeholder="Adınız"
               value={name}
               onChangeText={setName}
             />
