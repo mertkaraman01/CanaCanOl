@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
-import { getAuth } from 'firebase/auth';
+import { EmailAuthProvider, getAuth, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import React, { useCallback, useState } from 'react';
 
@@ -22,6 +22,10 @@ import { auth, db } from '../../FirebaseConfig';
 export default function ProfileScreen() {
   const [nickname, setNickname] = useState('');
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
+  const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [totalTransferred, setTotalTransferred] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
   const [patiPuan, setPatiPuan] = useState(0);
@@ -108,6 +112,55 @@ export default function ProfileScreen() {
     setNicknameModalVisible(true);
   };
 
+  const openChangePassword = () => {
+    setPasswordModalVisible(true);
+    setNewPassword('');
+    setCurrentPassword('');
+    setConfirmPassword('');
+  };
+
+  const handleChangePassword = async () => {
+    if (!currentPassword.trim() || !newPassword.trim() || !confirmPassword.trim()) {
+      alert('Tüm alanları doldurun.');
+      return;
+    }
+    if (!newPassword.trim() || newPassword.length < 6) {
+      alert('Şifre en az 6 karakter olmalı.');
+      return;
+    }
+    if (currentPassword === newPassword) {
+      alert('Yeni şifre, mevcut şifreyle aynı olamaz.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      alert('Yeni şifreler uyuşmuyor, lütfen kontrol edin.');
+      return;
+    }
+    try {
+      const user = getAuth().currentUser;
+      if (user && typeof user.email === 'string') {
+        // Re-authenticate user
+        const credential = EmailAuthProvider.credential(user.email, currentPassword);
+        await reauthenticateWithCredential(user, credential);
+        // Update password
+        await updatePassword(user, newPassword);
+        alert('Şifreniz başarıyla değiştirildi.');
+        setPasswordModalVisible(false);
+      } else {
+        alert('Kullanıcı oturumu bulunamadı.');
+      }
+    } catch (error: any) {
+      if(error.code === 'auth/requires-recent-login') {
+        alert('Yakın zamanda giriş yapılmış olması gerekiyor, lütfen çıkış yapıp tekrar giriş yapın.');
+      }
+      if(error.code === 'auth/invalid-credential') {
+        alert('Mevcut şifre yanlış, lütfen tekrar deneyin.');
+      } else {
+        alert('Şifre değiştirilemedi: ' + error.message);
+      }
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.container}>
@@ -124,6 +177,9 @@ export default function ProfileScreen() {
       <View style={styles.editButtonContainer}>
         <TouchableOpacity style={styles.editButton} onPress={openEditNickname}>
           <Text style={styles.editButtonText}>Düzenle</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.editButton, { marginVertical: 6 }]} onPress={openChangePassword}>
+          <Text style={styles.editButtonText}>Şifre Değiştir</Text>
         </TouchableOpacity>
       </View>
 
@@ -142,7 +198,7 @@ export default function ProfileScreen() {
               title={`${patiPuan.toLocaleString()} PatiPuan`}
               subtitle="Aktarmak İçin Hazır"
               buttonText="Aktar"
-              onPress={() => router.replace('/(tabs)')}
+              onPress={() => router.replace('/kumbaralar')}
             />
             <ProfileCard
               icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
@@ -174,7 +230,7 @@ export default function ProfileScreen() {
         </View>
       </ScrollView>
 
-      {/* Modal */}
+      {/* Name Change Modal */}
       <Modal visible={nicknameModalVisible} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -187,6 +243,42 @@ export default function ProfileScreen() {
             />
             <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
               <Text style={styles.saveButtonText}>Kaydet</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Password Change Modal */}
+      <Modal visible={passwordModalVisible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Şifre Değiştir</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Mevcut Şifre"
+              value={currentPassword}
+              onChangeText={setCurrentPassword}
+              secureTextEntry
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Yeni Şifre"
+              value={newPassword}
+              onChangeText={setNewPassword}
+              secureTextEntry
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Yeni Şifre (Tekrar)"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              secureTextEntry
+            />
+            <TouchableOpacity style={styles.saveButton} onPress={handleChangePassword}>
+              <Text style={styles.saveButtonText}>Şifreyi Değiştir</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.saveButton, { backgroundColor: '#FF0000', marginTop: 10 }]} onPress={() => setPasswordModalVisible(false)}>
+              <Text style={styles.saveButtonText}>İptal</Text>
             </TouchableOpacity>
           </View>
         </View>
