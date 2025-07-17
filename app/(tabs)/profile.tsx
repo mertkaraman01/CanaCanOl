@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect } from 'expo-router';
 import { EmailAuthProvider, getAuth, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import React, { useCallback, useState } from 'react';
-
 import {
   Image,
   Modal,
@@ -23,6 +23,10 @@ export default function ProfileScreen() {
   const [nickname, setNickname] = useState('');
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+  const [inviteModalVisible, setInviteModalVisible] = useState(false);
+  const [friendCodeModalVisible, setFriendCodeModalVisible] = useState(false);
+  const [inviteCode, setInviteCode] = useState('');
+  const [friendCode, setFriendCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -100,6 +104,58 @@ export default function ProfileScreen() {
     }, [])
   );
 
+  // Show invite code modal
+  const openInviteModal = () => {
+    if (userId) setInviteCode(userId);
+    setInviteModalVisible(true);
+  };
+
+  // Show friend code modal
+  const openFriendCodeModal = () => {
+    setFriendCode('');
+    setFriendCodeModalVisible(true);
+  };
+
+  // Handle entering a friend's code
+  const handleEnterFriendCode = async () => {
+    if (!friendCode.trim() || !userId) {
+      alert('Kod girilmedi.');
+      return;
+    }
+    if (friendCode === userId) {
+      alert('Kendi kodunuzu giremezsiniz.');
+      return;
+    }
+    try {
+      // Find friend user by UID
+      const friendDocRef = doc(db, 'users', friendCode);
+      const friendDoc = await getDoc(friendDocRef);
+      if (!friendDoc.exists()) {
+        alert('Kod geçersiz.');
+        return;
+      }
+      // Prevent entering any other code if already used one
+      const myDocRef = doc(db, 'users', userId);
+      const myDoc = await getDoc(myDocRef);
+      if (myDoc.exists() && myDoc.data().usedFriendCode) {
+        alert('Daha önce bir arkadaş kodu kullandınız, tekrar kod giremezsiniz.');
+        return;
+      }
+      // Add 1000 points to both users
+      await updateDoc(friendDocRef, {
+        patiPuan: (friendDoc.data().patiPuan || 0) + 1000,
+      });
+      await updateDoc(myDocRef, {
+        patiPuan: (myDoc.data()?.patiPuan || 0) + 1000,
+        usedFriendCode: friendCode,
+      });
+      setFriendCodeModalVisible(false);
+      alert('Başarılı! Siz ve arkadaşınız 1000 PatiPuan kazandınız.');
+      setPatiPuan((myDoc.data()?.patiPuan || 0) + 1000);
+    } catch (error: any) {
+      alert('Kod kullanılamadı: ' + error.message);
+    }
+  };
   const handleSave = async () => {
     if (nickname.trim() && userId) {
       await AsyncStorage.setItem('nickname', nickname);
@@ -224,11 +280,62 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <View style={styles.logOutContainer}>
+        <TouchableOpacity style={[styles.logOutButton, { marginVertical: 6 }]} onPress={openInviteModal}>
+            <Text style={styles.editButtonText}>Davet Kodumu Göster</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.logOutContainer}>
+        <TouchableOpacity style={[styles.logOutButton, { marginVertical: 6 }]} onPress={openFriendCodeModal}>
+            <Text style={styles.editButtonText}>Arkadaş Kodunu Gir</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.logOutContainer}>
         <TouchableOpacity style={styles.logOutButton} onPress={async () => { await auth.signOut(); await AsyncStorage.clear(); }}>
             <Text style={styles.logOutText}>Çıkış Yap</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Friend Code Enter Modal */}
+      <Modal visible={friendCodeModalVisible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Arkadaş Kodunu Gir</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Arkadaşınızın Davet Kodunu Girin"
+              value={friendCode}
+              onChangeText={setFriendCode}
+              autoCapitalize="none"
+            />
+            <TouchableOpacity style={styles.saveButton} onPress={handleEnterFriendCode}>
+              <Text style={styles.saveButtonText}>Kodu Kullan</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.saveButton, { backgroundColor: '#FF0000', marginTop: 10 }]} onPress={() => setFriendCodeModalVisible(false)}>
+              <Text style={styles.saveButtonText}>İptal</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Invite Code Modal */}
+      <Modal visible={inviteModalVisible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Davet Kodunuz</Text>
+            <Text selectable style={{ fontSize: 20, marginBottom: 16 }}>{inviteCode}</Text>
+            <TouchableOpacity style={styles.saveButton} onPress={async () => {
+              await Clipboard.setStringAsync(inviteCode);
+              alert('Kod kopyalandı!');
+            }}>
+              <Text style={styles.saveButtonText}>Kopyala</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.saveButton, { backgroundColor: '#FF0000', marginTop: 10 }]} onPress={() => setInviteModalVisible(false)}>
+              <Text style={styles.saveButtonText}>Kapat</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Name Change Modal */}
       <Modal visible={nicknameModalVisible} transparent animationType="slide">
