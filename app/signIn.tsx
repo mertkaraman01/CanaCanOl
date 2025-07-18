@@ -54,6 +54,7 @@ export default function Login() {
       await setDoc(doc(db, 'users', pendingUserId), {
         name,
         email,
+        totalFriendsInvited: 0,
         totalPatiPuanTransferred: 0,
         patiPuan: 0,
         favoriteKumbaras: [],

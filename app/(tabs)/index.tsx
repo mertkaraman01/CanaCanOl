@@ -156,6 +156,7 @@ export default function HomeScreen() {
         await setDoc(doc(db, 'users', pendingUserId), {
           name,
           email: pendingUserEmail,
+          totalFriendsInvited: 0,
           totalPatiPuanTransferred: 0,
           patiPuan: 0,
           favoriteKumbaras: [],

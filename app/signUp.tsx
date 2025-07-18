@@ -61,6 +61,7 @@ export default function SignUp() {
       await setDoc(doc(db, 'users', createdUserId), {
         name,
         email,
+        totalFriendsInvited: 0,
         totalPatiPuanTransferred: 0,
         patiPuan: 0,
         favoriteKumbaras: [],

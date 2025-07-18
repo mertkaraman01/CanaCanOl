@@ -144,6 +144,7 @@ export default function ProfileScreen() {
       // Add 1000 points to both users
       await updateDoc(friendDocRef, {
         patiPuan: (friendDoc.data().patiPuan || 0) + 1000,
+        totalFriendsInvited: (friendDoc.data().totalFriendsInvited || 0) + 1,
       });
       await updateDoc(myDocRef, {
         patiPuan: (myDoc.data()?.patiPuan || 0) + 1000,
@@ -281,12 +282,12 @@ export default function ProfileScreen() {
         </View>
         <View style={styles.logOutContainer}>
         <TouchableOpacity style={[styles.logOutButton, { marginVertical: 6 }]} onPress={openInviteModal}>
-            <Text style={styles.editButtonText}>Davet Kodumu Göster</Text>
+            <Text style={styles.editButtonText}>Arkadaş Davet Kodumu Göster</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.logOutContainer}>
         <TouchableOpacity style={[styles.logOutButton, { marginVertical: 6 }]} onPress={openFriendCodeModal}>
-            <Text style={styles.editButtonText}>Arkadaş Kodunu Gir</Text>
+            <Text style={styles.editButtonText}>Arkadaş Davet Kodunu Gir</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.logOutContainer}>
@@ -321,16 +322,21 @@ export default function ProfileScreen() {
       {/* Invite Code Modal */}
       <Modal visible={inviteModalVisible} transparent animationType="slide">
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Davet Kodunuz</Text>
-            <Text selectable style={{ fontSize: 20, marginBottom: 16 }}>{inviteCode}</Text>
-            <TouchableOpacity style={styles.saveButton} onPress={async () => {
+          <View style={[styles.modalContent, { alignItems: 'center', paddingVertical: 32 }]}> 
+            <Text style={[styles.modalTitle, { fontSize: 22, marginBottom: 18 }]}>Davet Kodunuz</Text>
+            <View style={{ backgroundColor: '#F5F5F5', borderRadius: 10, padding: 16, marginBottom: 12, width: '90%', alignItems: 'center', borderWidth: 1, borderColor: '#E0E0E0' }}>
+              <Text selectable style={{ fontSize: 24, fontWeight: 'bold', letterSpacing: 1, color: '#F46262', textAlign: 'left' }}>{inviteCode}</Text>
+            </View>
+            <Text style={{ fontSize: 16, color: '#333', textAlign: 'center', marginBottom: 20, width: '90%' }}>
+              Davet ettiğiniz her arkadaş için <Text style={{ fontWeight: 'bold', color: '#4CAF50' }}>PatiPuan</Text> kazanın!
+            </Text>
+            <TouchableOpacity style={[styles.saveButton, { width: '90%', marginBottom: 10 }]} onPress={async () => {
               await Clipboard.setStringAsync(inviteCode);
               alert('Kod kopyalandı!');
             }}>
               <Text style={styles.saveButtonText}>Kopyala</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.saveButton, { backgroundColor: '#FF0000', marginTop: 10 }]} onPress={() => setInviteModalVisible(false)}>
+            <TouchableOpacity style={[styles.saveButton, { backgroundColor: '#FF0000', width: '90%' }]} onPress={() => setInviteModalVisible(false)}>
               <Text style={styles.saveButtonText}>Kapat</Text>
             </TouchableOpacity>
           </View>
