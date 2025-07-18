@@ -43,6 +43,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="dukkan"
+        options={{
+          title: 'Patili Dükkan',
+          tabBarIcon: ({ color }) => <MaterialCommunityIcons name="store" size={28} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profil",

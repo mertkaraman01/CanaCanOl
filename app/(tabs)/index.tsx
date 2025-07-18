@@ -33,6 +33,24 @@ const shopItems = [
     points: 100000,
     price: '89,99 ₺',
   },
+  {
+    id: '3',
+    image: 'https://cdn-icons-png.flaticon.com/512/616/616408.png',
+    points: 300000,
+    price: '279,99 ₺',
+  },
+  {
+    id: '4',
+    image: 'https://cdn-icons-png.flaticon.com/512/616/616408.png',
+    points: 1000000,
+    price: '599,99 ₺',
+  },
+  {
+    id: '5',
+    image: 'https://cdn-icons-png.flaticon.com/512/616/616408.png',
+    points: 1500000,
+    price: '799,99 ₺',
+  },
 ];
 
 export default function HomeScreen() {
@@ -189,7 +207,12 @@ export default function HomeScreen() {
             }
           </ScrollView>
 
-          <Text style={styles.sectionTitle}>Patili Dükkan</Text>
+          <View style={styles.dukkanTitleRow}>
+            <Text style={styles.dukkanTitle}>Patili Dükkan</Text>
+            <TouchableOpacity onPress={() => router.replace('/dukkan')}>
+              <Text style={styles.seeAllText}>Tümünü Gör</Text>
+            </TouchableOpacity>
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
             {shopItems.map((item) => (
               <PatiliDukkanCard key={item.id} item={item} />
@@ -268,6 +291,25 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  dukkanTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 20,
+    marginLeft: 16,
+    marginRight: 16,
+  },
+  dukkanTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#000000ff',
+  },
+  seeAllText: {
+    color: '#F46262',
+    fontWeight: 'bold',
+    fontSize: 15,
+    marginRight: 2,
+  },
   container: {
     flex: 1,
     backgroundColor: '#fff',
