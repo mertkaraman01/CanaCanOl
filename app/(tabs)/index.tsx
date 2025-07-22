@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   dukkanTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#000000ff',
+    color: '#333',
   },
   seeAllText: {
     color: '#F46262',

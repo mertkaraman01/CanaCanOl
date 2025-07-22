@@ -357,6 +357,9 @@ export default function ProfileScreen() {
             <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
               <Text style={styles.saveButtonText}>Kaydet</Text>
             </TouchableOpacity>
+            <TouchableOpacity style={[styles.saveButton, { backgroundColor: '#FF0000', marginTop: 10 }]} onPress={() => setNicknameModalVisible(false)}>
+              <Text style={styles.saveButtonText}>İptal</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
