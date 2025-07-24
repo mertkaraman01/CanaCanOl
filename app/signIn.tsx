@@ -1,11 +1,19 @@
+import * as Google from 'expo-auth-session/providers/google';
 import { router } from 'expo-router';
-import { sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { GoogleAuthProvider, sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { auth, db } from '../FirebaseConfig';
 
 export default function Login() {
+  // Google sign-in setup
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: '322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com',
+    //androidClientId: 'YOUR_ANDROID_CLIENT_ID',
+    //iosClientId: 'YOUR_IOS_CLIENT_ID',
+    //webClientId: '322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com',
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [forgotModalVisible, setForgotModalVisible] = useState(false);
@@ -13,6 +21,34 @@ export default function Login() {
   const [showNameModal, setShowNameModal] = useState(false);
   const [name, setName] = useState('');
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (response?.type === 'success') {
+      const { id_token } = response.params;
+      const credential = GoogleAuthProvider.credential(id_token);
+      signInWithCredential(auth, credential)
+        .then(async (userCredential) => {
+          // Check if Firestore user exists
+          const userId = userCredential.user.uid;
+          const userDocRef = doc(db, 'users', userId);
+          const userDoc = await getDoc(userDocRef);
+          if (!userDoc.exists()) {
+            await setDoc(userDocRef, {
+              name: userCredential.user.displayName || '',
+              email: userCredential.user.email,
+              totalFriendsInvited: 0,
+              totalPatiPuanTransferred: 0,
+              patiPuan: 0,
+              favoriteKumbaras: [],
+            });
+          }
+          router.replace('/(tabs)');
+        })
+        .catch((error) => {
+          alert('Google ile giriş başarısız: ' + error.message);
+        });
+    }
+  }, [response]);
 
   const signIn = async () => {
     try {
@@ -98,6 +134,9 @@ export default function Login() {
       <TextInput style={styles.textInput} placeholder="Şifre" value={password} onChangeText={setPassword} secureTextEntry/>
       <TouchableOpacity style={styles.button} onPress={signIn}>
         <Text style={styles.text}>Giriş yap</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={[styles.button, { backgroundColor: '#4285F4' }]} onPress={() => promptAsync()} disabled={!request}>
+        <Text style={styles.text}>Google ile Giriş Yap</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={() => router.replace('/signUp')}>
         <Text style={styles.text}>Hesap Oluştur</Text>

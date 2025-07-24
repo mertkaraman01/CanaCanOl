@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import 'react-native-reanimated';
+import '../FirebaseConfig';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
 import SplashScreen from './SplashScreen'; // yol doğruysa bırak, değilse ./SplashScreen veya app/SplashScreen şeklinde düzelt
