@@ -9,11 +9,11 @@ import { auth, db } from '../FirebaseConfig';
 export default function Login() {
   // Google sign-in setup
   const [request, response, promptAsync] = Google.useAuthRequest({
-    clientId: '322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com',
-    //androidClientId: 'YOUR_ANDROID_CLIENT_ID',
-    //iosClientId: 'YOUR_IOS_CLIENT_ID',
-    //webClientId: '322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com',
+    //clientId: '322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com', // optional for web fallback
+    androidClientId: '322596565575-j9hld6jpl45uht2d546l2377r3pqlgm2.apps.googleusercontent.com', // REQUIRED for EAS builds
+    redirectUri: 'canacanol:/oauthredirect',
   });
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [forgotModalVisible, setForgotModalVisible] = useState(false);
