@@ -95,7 +95,16 @@ export default function HomeScreen() {
           };
         }).filter(kumbara => kumbara.highlighted === true);
       setKumbaraList(kumbaraArr);
-    } catch (e) {
+    } catch (e: any) {
+      if (
+        e && (
+          (e.code && e.code === 'permission-denied') ||
+          (typeof e.message === 'string' && e.message.includes('Missing or insufficient permissions'))
+        )
+      ) {
+        setKumbaraList([]);
+        return;
+      }
       console.error('Kumbara fetch error:', e);
       setKumbaraList([]);
     }
@@ -123,7 +132,16 @@ export default function HomeScreen() {
           };
         });
         setNewsList(newsArr);
-      } catch (e) {
+      } catch (e: any) {
+        if (
+          e && (
+            (e.code && e.code === 'permission-denied') ||
+            (typeof e.message === 'string' && e.message.includes('Missing or insufficient permissions'))
+          )
+        ) {
+          setNewsList([]);
+          return;
+        }
         console.error('News fetch error:', e);
         setNewsList([]);
       } finally {
