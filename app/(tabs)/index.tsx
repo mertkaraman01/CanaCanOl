@@ -277,6 +277,7 @@ export default function HomeScreen() {
             <TextInput
               style={styles.input}
               placeholder="Adınız"
+              placeholderTextColor="#888"
               value={name}
               onChangeText={setName}
             />

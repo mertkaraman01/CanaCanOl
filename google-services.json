@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "322596565575",
+    "project_id": "canacanol-ea70a",
+    "storage_bucket": "canacanol-ea70a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:322596565575:android:47c2e334861adecb0d3762",
+        "android_client_info": {
+          "package_name": "com.barancankulaz.CanaCanOl"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "322596565575-j9hld6jpl45uht2d546l2377r3pqlgm2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.barancankulaz.CanaCanOl",
+            "certificate_hash": "bbd00013828978ca95b401ad7fafbcdec3eaafbc"
+          }
+        },
+        {
+          "client_id": "322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCVfkCIPGd4zi7jiFNzdHwjsJVDaRlH2jY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

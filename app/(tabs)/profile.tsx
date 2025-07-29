@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect } from 'expo-router';
 import { EmailAuthProvider, getAuth, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
@@ -291,9 +292,16 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
         <View style={styles.logOutContainer}>
-        <TouchableOpacity style={styles.logOutButton} onPress={async () => { await auth.signOut(); await AsyncStorage.clear(); }}>
-            <Text style={styles.logOutText}>Çıkış Yap</Text>
-          </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.logOutButton}
+          onPress={async () => {
+            await auth.signOut();
+            await GoogleSignin.signOut(); // Also sign out from Google SDK
+            await AsyncStorage.clear();
+          }}
+        >
+          <Text style={styles.logOutText}>Çıkış Yap</Text>
+        </TouchableOpacity>
         </View>
       </ScrollView>
 
@@ -305,6 +313,7 @@ export default function ProfileScreen() {
             <TextInput
               style={styles.input}
               placeholder="Arkadaşınızın Davet Kodunu Girin"
+              placeholderTextColor="#888"
               value={friendCode}
               onChangeText={setFriendCode}
               autoCapitalize="none"
@@ -351,6 +360,7 @@ export default function ProfileScreen() {
             <TextInput
               style={styles.input}
               placeholder="Nickname"
+              placeholderTextColor="#888"
               value={nickname}
               onChangeText={setNickname}
             />
@@ -370,22 +380,25 @@ export default function ProfileScreen() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Şifre Değiştir</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: '#333' }]}
               placeholder="Mevcut Şifre"
+              placeholderTextColor="#888"
               value={currentPassword}
               onChangeText={setCurrentPassword}
               secureTextEntry
             />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: '#333' }]}
               placeholder="Yeni Şifre"
+              placeholderTextColor="#888"
               value={newPassword}
               onChangeText={setNewPassword}
               secureTextEntry
             />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: '#333' }]}
               placeholder="Yeni Şifre (Tekrar)"
+              placeholderTextColor="#888"
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry

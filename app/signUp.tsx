@@ -81,8 +81,8 @@ export default function SignUp() {
         </TouchableOpacity>
       </View>
       <Text style={styles.title}>CanaCanOl</Text>
-      <TextInput style={styles.textInput} autoCapitalize="none" placeholder="örnek@gmail.com" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.textInput} placeholder="Şifre" value={password} onChangeText={setPassword} secureTextEntry />
+      <TextInput style={styles.textInput} autoCapitalize="none" placeholder="örnek@gmail.com" placeholderTextColor="#888" value={email} onChangeText={setEmail} />
+      <TextInput style={styles.textInput} placeholder="Şifre" placeholderTextColor="#888" value={password} onChangeText={setPassword} secureTextEntry />
       <TouchableOpacity style={styles.button} onPress={signUp}>
         <Text style={styles.text}>Üye Ol</Text>
       </TouchableOpacity>
@@ -110,6 +110,7 @@ export default function SignUp() {
             <TextInput
               style={styles.input}
               placeholder="Adınız"
+              placeholderTextColor="#888"
               value={name}
               onChangeText={setName}
             />

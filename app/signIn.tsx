@@ -1,4 +1,3 @@
-import * as Google from 'expo-auth-session/providers/google';
 import { router } from 'expo-router';
 import { GoogleAuthProvider, sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -6,14 +5,9 @@ import React, { useEffect, useState } from 'react';
 import { Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { auth, db } from '../FirebaseConfig';
 
-export default function Login() {
-  // Google sign-in setup
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    //clientId: '322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com', // optional for web fallback
-    androidClientId: '322596565575-j9hld6jpl45uht2d546l2377r3pqlgm2.apps.googleusercontent.com', // REQUIRED for EAS builds
-    redirectUri: 'canacanol:/oauthredirect',
-  });
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
+export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [forgotModalVisible, setForgotModalVisible] = useState(false);
@@ -22,33 +16,47 @@ export default function Login() {
   const [name, setName] = useState('');
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
 
+  // Initialize Google Sign-In SDK for native sign-in
   useEffect(() => {
-    if (response?.type === 'success') {
-      const { id_token } = response.params;
-      const credential = GoogleAuthProvider.credential(id_token);
-      signInWithCredential(auth, credential)
-        .then(async (userCredential) => {
-          // Check if Firestore user exists
-          const userId = userCredential.user.uid;
-          const userDocRef = doc(db, 'users', userId);
-          const userDoc = await getDoc(userDocRef);
-          if (!userDoc.exists()) {
-            await setDoc(userDocRef, {
-              name: userCredential.user.displayName || '',
-              email: userCredential.user.email,
-              totalFriendsInvited: 0,
-              totalPatiPuanTransferred: 0,
-              patiPuan: 0,
-              favoriteKumbaras: [],
-            });
-          }
-          router.replace('/(tabs)');
-        })
-        .catch((error) => {
-          alert('Google ile giriş başarısız: ' + error.message);
+    GoogleSignin.configure({
+      webClientId: '322596565575-v2pp48fo3tngblvtrf713tf16n52rcf8.apps.googleusercontent.com', // client_type: 3 from google-services.json
+    });
+  }, []);
+
+  // Native Google sign-in handler
+  const handleGoogleSignIn = async () => {
+    try {
+      // Check if your device supports Google Play
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      // Get the user's ID token
+      const signInResult = await GoogleSignin.signIn();
+      const idToken = signInResult.data?.idToken;
+      if (!idToken) {
+        throw new Error('No ID token found');
+      }
+      // Create a Google credential with the token
+      const googleCredential = GoogleAuthProvider.credential(idToken);
+      // Sign-in the user with the credential
+      const userCredential = await signInWithCredential(auth, googleCredential);
+      // Check if Firestore user exists
+      const userId = userCredential.user.uid;
+      const userDocRef = doc(db, 'users', userId);
+      const userDoc = await getDoc(userDocRef);
+      if (!userDoc.exists()) {
+        await setDoc(userDocRef, {
+          name: userCredential.user.displayName || '',
+          email: userCredential.user.email,
+          totalFriendsInvited: 0,
+          totalPatiPuanTransferred: 0,
+          patiPuan: 0,
+          favoriteKumbaras: [],
         });
+      }
+      router.replace('/(tabs)');
+    } catch (error: any) {
+      alert('Google ile giriş başarısız: ' + (error.message || error));
     }
-  }, [response]);
+  };
 
   const signIn = async () => {
     try {
@@ -130,12 +138,12 @@ export default function Login() {
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>CanaCanOl</Text>
-      <TextInput style={styles.textInput} autoCapitalize="none" placeholder="örnek@gmail.com" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.textInput} placeholder="Şifre" value={password} onChangeText={setPassword} secureTextEntry/>
+      <TextInput style={styles.textInput} autoCapitalize="none" placeholder="örnek@gmail.com" placeholderTextColor="#888" value={email} onChangeText={setEmail} />
+      <TextInput style={styles.textInput} placeholder="Şifre" placeholderTextColor="#888" value={password} onChangeText={setPassword} secureTextEntry/>
       <TouchableOpacity style={styles.button} onPress={signIn}>
         <Text style={styles.text}>Giriş yap</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={[styles.button, { backgroundColor: '#4285F4' }]} onPress={() => promptAsync()} disabled={!request}>
+      <TouchableOpacity style={[styles.button, { backgroundColor: '#4285F4' }]} onPress={handleGoogleSignIn}>
         <Text style={styles.text}>Google ile Giriş Yap</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={() => router.replace('/signUp')}>
@@ -153,6 +161,7 @@ export default function Login() {
             <TextInput
               style={styles.textInput}
               placeholder="E-posta adresinizi girin"
+              placeholderTextColor="#888"
               value={forgotEmail}
               onChangeText={setForgotEmail}
               autoCapitalize="none"
@@ -176,6 +185,7 @@ export default function Login() {
             <TextInput
               style={styles.textInput}
               placeholder="Adınız"
+              placeholderTextColor="#888"
               value={name}
               onChangeText={setName}
             />
