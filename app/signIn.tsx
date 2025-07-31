@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { GoogleAuthProvider, sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import React, { useEffect, useState } from 'react';
-import { Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { auth, db } from '../FirebaseConfig';
 
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
@@ -32,7 +32,7 @@ export default function Login() {
       const signInResult = await GoogleSignin.signIn();
       const idToken = signInResult.data?.idToken;
       if (!idToken) {
-        throw new Error('No ID token found');
+        throw new Error('Lütfen tekrar deneyin.');
       }
       // Create a Google credential with the token
       const googleCredential = GoogleAuthProvider.credential(idToken);
@@ -54,7 +54,7 @@ export default function Login() {
       }
       router.replace('/(tabs)');
     } catch (error: any) {
-      alert('Google ile giriş başarısız: ' + (error.message || error));
+      alert('Google ile giriş başarısız. ' + (error.message || error));
     }
   };
 
@@ -143,8 +143,13 @@ export default function Login() {
       <TouchableOpacity style={styles.button} onPress={signIn}>
         <Text style={styles.text}>Giriş yap</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={[styles.button, { backgroundColor: '#4285F4' }]} onPress={handleGoogleSignIn}>
-        <Text style={styles.text}>Google ile Giriş Yap</Text>
+      <TouchableOpacity style={styles.googleButton} onPress={handleGoogleSignIn}>
+        <View style={styles.googleContent}>
+          <View style={styles.googleLogoContainer}>
+            <Image source={require('../assets/images/google-logo.png')} style={{ width: 40, height: 40 }} resizeMode="contain" />
+          </View>
+          <Text style={styles.googleButtonText}>Google ile Giriş Yap</Text>
+        </View>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={() => router.replace('/signUp')}>
         <Text style={styles.text}>Hesap Oluştur</Text>
@@ -266,5 +271,40 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '600',
-  }
+  },
+  googleButton: {
+    width: '90%',
+    marginVertical: 15,
+    backgroundColor: '#f2f2f2', // Match the gray of the logo background
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#dadce0',
+    flexDirection: 'row',
+    shadowColor: '#f2f2f2',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  googleContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    paddingVertical: 12,
+  },
+  googleLogoContainer: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  googleButtonText: {
+    color: '#3C4858',
+    fontSize: 18,
+    fontWeight: '600',
+  },
 });
