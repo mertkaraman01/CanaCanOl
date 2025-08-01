@@ -1,3 +1,4 @@
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import 'expo-dev-client';
 import { useFonts } from 'expo-font';
@@ -5,10 +6,9 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
 import { useEffect, useState } from 'react';
+import mobileAds from 'react-native-google-mobile-ads';
 import 'react-native-reanimated';
 import '../FirebaseConfig';
-
-import { useColorScheme } from '@/hooks/useColorScheme';
 import SplashScreen from './SplashScreen'; // yol doğruysa bırak, değilse ./SplashScreen veya app/SplashScreen şeklinde düzelt
 
 export default function RootLayout() {
@@ -20,6 +20,14 @@ export default function RootLayout() {
   const [showSplash, setShowSplash] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    mobileAds()
+      .initialize()
+      .then(adapterStatuses => {
+        // Initialization complete!
+      });
+  }, []);
 
   useEffect(() => {
     const timeout = setTimeout(() => {

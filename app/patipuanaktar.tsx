@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
 import { getAuth } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ImageBackground,
   Modal,
@@ -13,8 +13,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { RewardedAd, RewardedAdEventType, TestIds } from 'react-native-google-mobile-ads';
 import HeaderWithBack from '../components/HeaderWithBack';
 import { db } from '../FirebaseConfig';
+// Rewarded Ad setup
+const adUnitId = __DEV__ ? TestIds.REWARDED : 'ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx';
+
 export default function PatiPuanAktarma() {
   const { data } = useLocalSearchParams();
   const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
@@ -28,6 +32,36 @@ export default function PatiPuanAktarma() {
 
   const [lastTransferred, setLastTransferred] = useState(0);
   const [userPatiPuan, setUserPatiPuan] = useState<number | null>(null);
+  const [rewardedLoaded, setRewardedLoaded] = useState(false);
+  const rewardedRef = useRef(RewardedAd.createForAdRequest(adUnitId));
+
+  useEffect(() => {
+    if (rewardedRef.current && rewardedLoaded) {
+      return;
+    }
+    // Recreate the rewarded ad instance every time the page is entered
+    rewardedRef.current = RewardedAd.createForAdRequest(adUnitId);
+    setRewardedLoaded(false);
+    const unsubscribeLoaded = rewardedRef.current.addAdEventListener(RewardedAdEventType.LOADED, () => {
+      console.log('Rewarded ad loaded');
+      setRewardedLoaded(true);
+    });
+    const unsubscribeEarned = rewardedRef.current.addAdEventListener(
+      RewardedAdEventType.EARNED_REWARD,
+      async reward => {
+        // Transfer 100 PatiPuan to kumbara only
+        await transferRewardedPatiPuanToKumbara();
+        console.log('User earned reward of ', reward);
+      },
+    );
+    console.log('Rewarded and loaded again');
+    rewardedRef.current.load();
+    // Unsubscribe from events on unmount
+    return () => {
+      unsubscribeLoaded();
+      unsubscribeEarned();
+    };
+  }, []);
 
   useEffect(() => {                           // Fetch user's current patiPuan from Firestore on mount
     const fetchUserPatiPuan = async () => {
@@ -44,6 +78,45 @@ export default function PatiPuanAktarma() {
     };
     fetchUserPatiPuan();
   }, []);
+
+  // Transfer 100 PatiPuan to kumbara only
+  const transferRewardedPatiPuanToKumbara = async () => {
+    const numericAmount = 100;
+    setCollected((prev: number) => Math.min(prev + numericAmount, goal));
+    setLastTransferred(numericAmount);
+    setThanksVisible(true);
+    try {
+      // Update kumbara's collected amount
+      if (parsedData && parsedData.id) {
+        const kumbaraRef = doc(db, 'kumbaras', parsedData.id);
+        const kumbaraDoc = await getDoc(kumbaraRef);
+        let currentCollected = 0;
+        if (kumbaraDoc.exists() && typeof kumbaraDoc.data().collected === 'number') {
+          currentCollected = kumbaraDoc.data().collected;
+        }
+        const newCollected = Math.min(currentCollected + numericAmount, goal);
+        await updateDoc(kumbaraRef, { collected: newCollected });
+      }
+      // Update user's totalPatiPuanTransferred in Firestore and AsyncStorage
+      const user = getAuth().currentUser;
+      if (user) {
+        const userRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userRef);
+        let firestoreTotal = 0;
+        if (userDoc.exists() && typeof userDoc.data().totalPatiPuanTransferred === 'number') {
+          firestoreTotal = userDoc.data().totalPatiPuanTransferred;
+        }
+        const newTotal = firestoreTotal + numericAmount;
+        await updateDoc(userRef, { totalPatiPuanTransferred: newTotal });
+        await AsyncStorage.setItem('totalPatiPuanTransferred', newTotal.toString());
+      }
+    } catch (error) {
+      console.error('Kumbara veya kullanıcı güncellenemedi:', error);
+    }
+    // Reload ad for next time
+    //setRewardedLoaded(false);
+    rewardedRef.current.load();
+  };
 
  const handleTransfer = async () => {
   console.log(userPatiPuan, 'Old userPatiPuan');
@@ -127,6 +200,7 @@ export default function PatiPuanAktarma() {
           <TextInput
             style={styles.input}
             placeholder="Örn: 10000"
+            placeholderTextColor="#888"
             keyboardType="numeric"
             value={amount}
             onChangeText={setAmount}
@@ -136,8 +210,19 @@ export default function PatiPuanAktarma() {
             <Text style={styles.buttonText}>PatiPuan Aktar 🐾</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.buttonAlt}>
-            <Text style={styles.buttonText}>Reklam İzle ve Puan Aktar 🎬</Text>
+          <TouchableOpacity
+            style={styles.buttonAlt}
+            onPress={() => {
+              if (rewardedLoaded) {
+                //setRewardedLoaded(false); // Prevent double tap
+                rewardedRef.current.show();
+                setRewardedLoaded(false); // Prevent double tap
+              } else {
+                alert('Reklam yükleniyor, lütfen tekrar deneyin.');
+              }
+            }}
+          >
+            <Text style={styles.buttonText}>Reklam İzle ve PatiPuan Aktar 🎬</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
