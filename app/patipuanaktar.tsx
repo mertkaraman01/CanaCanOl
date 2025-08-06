@@ -17,7 +17,8 @@ import { RewardedAd, RewardedAdEventType, TestIds } from 'react-native-google-mo
 import HeaderWithBack from '../components/HeaderWithBack';
 import { db } from '../FirebaseConfig';
 // Rewarded Ad setup
-const adUnitId = __DEV__ ? TestIds.REWARDED : 'ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx';
+//const adUnitId = __DEV__ ? TestIds.REWARDED : 'ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx';
+const adUnitId = __DEV__ ? TestIds.REWARDED : 'ca-app-pub-2843335234696642/5888247699';
 
 export default function PatiPuanAktarma() {
   const { data } = useLocalSearchParams();
