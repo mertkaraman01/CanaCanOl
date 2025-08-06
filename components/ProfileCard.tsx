@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     width: '100%',
     paddingVertical: 10,
     alignItems: 'center',

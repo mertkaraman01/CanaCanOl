@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tabActive: {
-    borderBottomColor: '#F46262',
+    borderBottomColor: '#3498DB',
   },
   tabText: {
     fontSize: 16,
@@ -162,11 +162,11 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   tabTextActive: {
-    color: '#F46262',
+    color: '#3498DB',
     fontWeight: 'bold',
   },
   star: {
-    color: '#F46262',
+    color: '#3498DB',
     fontSize: 18,
     marginLeft: 4,
     marginTop: 1,

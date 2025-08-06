@@ -30,22 +30,22 @@ export default function KumbaraCardList({ data, isFavorite, toggleFavorite, favo
           <Text style={styles.title} numberOfLines={3} ellipsizeMode="tail">{data.title}</Text>
         </View>
         <TouchableOpacity style={styles.favoriteBtn} onPress={() => toggleFavorite(data.id)} disabled={favoriteLoading}>
-          <Text style={[styles.favoriteStar, isFavorite && { color: '#F46262' }]}>{isFavorite ? '★' : '☆'}</Text>
+          <Text style={[styles.favoriteStar, isFavorite && { color: '#3498DB' }]}>{isFavorite ? '★' : '☆'}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.infoRowVertical}>
         <Text style={styles.infoTextBig}>
-          Toplanan {data.collected?.toLocaleString()} PatiPuan
+          Toplanan {data.collected?.toLocaleString()} CanPuan
         </Text>
         <Text style={styles.infoTextBig}>
-          Gereken {data.goal?.toLocaleString()} PatiPuan
+          Gereken {data.goal?.toLocaleString()} CanPuan
         </Text>
       </View>
       <View style={styles.progressBarBg}>
         <View style={[styles.progressBarFill, { width: `${Math.min(progress * 100, 100)}%` }]} />
       </View>
       <TouchableOpacity style={styles.transferBtn} onPress={handlePress}>
-        <Text style={styles.transferBtnText}>PatiPuan Aktar 🐶</Text>
+        <Text style={styles.transferBtnText}>CanPuan Aktar 🐶</Text>
       </TouchableOpacity>
     </View>
   );
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   headerTopTitle: {
-    color: '#F46262',
+    color: '#3498DB',
     fontWeight: 'bold',
     fontSize: 13,
     marginBottom: 2,
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   favoriteStar: {
     fontSize: 40,
-    color: '#F46262',
+    color: '#3498DB',
   },
   title: {
     fontWeight: 'light',
@@ -157,11 +157,11 @@ const styles = StyleSheet.create({
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     borderRadius: 8,
   },
   transferBtn: {
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     borderRadius: 0,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,

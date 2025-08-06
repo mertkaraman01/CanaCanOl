@@ -77,7 +77,7 @@ export default function SignUp() {
     <SafeAreaView style={styles.container}>
       <View style={styles.titleWrapper}>
         <TouchableOpacity onPress={() => router.replace('/signIn')}>
-          <Ionicons name="arrow-back" size={24} color="#F46262" style={styles.icon} />
+          <Ionicons name="arrow-back" size={24} color="#3498DB" style={styles.icon} />
         </TouchableOpacity>
       </View>
       <Text style={styles.title}>CanaCanOl</Text>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '800',
     marginBottom: 40,
-    color: '#F46262',
+    color: '#3498DB',
   },
   titleWrapper: {
     flexDirection: 'row',
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   button: {
     width: '90%',
     marginVertical: 15,
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     padding: 16,
     borderRadius: 15,
     alignItems: 'center',
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     fontSize: 60,
     marginRight: 10,
     marginTop: 5,
-    color: '#F46262',
+    color: '#3498DB',
   },
   text: {
     color: '#FFFFFF',

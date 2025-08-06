@@ -52,7 +52,7 @@ export default function DukkanScreen() {
   return (
     <View style={styles.container}>
       <Header />
-      <Text style={styles.title}>Patili Dükkan</Text>
+      <Text style={styles.title}>Can Dükkan</Text>
       <Text style={styles.subtitle}>Canlara daha fazla destek olmak mı istiyorsun?</Text>
       <ScrollView contentContainerStyle={styles.grid}>
         {shopItems.map((item) => (
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#F46262',
+    color: '#3498DB',
     textAlign: 'center',
     marginTop: 10,
     marginBottom: 4,

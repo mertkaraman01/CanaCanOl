@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 16,
-    color: '#F46262',
+    color: '#3498DB',
   },
   container: {
     flex: 1,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '800',
     marginBottom: 40,
-    color: '#F46262',
+    color: '#3498DB',
   },
   textInput: {
     height: 50,
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   button: {
     width: '90%',
     marginVertical: 15,
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     padding: 16,
     borderRadius: 15,
     alignItems: 'center',

@@ -51,11 +51,11 @@ export default function ProfileScreen() {
           let patiPuanValue: number | null = null;
           if (storedTotalPatiPuanSpent !== null && !isNaN(parseInt(storedTotalPatiPuanSpent))) {
             totalSpentValue = parseInt(storedTotalPatiPuanSpent);
-            console.log('Async Stored totalPatiPuanTransferred:', totalSpentValue);
+            console.log('Async Stored totalCanPuanTransferred:', totalSpentValue);
           }
           if (storedPatiPuan !== null && !isNaN(parseInt(storedPatiPuan))) {
             patiPuanValue = parseInt(storedPatiPuan);
-            console.log('Async Stored patiPuan:', patiPuanValue);
+            console.log('Async Stored CanPuan:', patiPuanValue);
           }
           // If either value is missing, fetch from Firestore and set to AsyncStorage
           if (totalSpentValue === null || patiPuanValue === null || !storedName) {
@@ -152,7 +152,7 @@ export default function ProfileScreen() {
         usedFriendCode: friendCode,
       });
       setFriendCodeModalVisible(false);
-      alert('Başarılı! Siz ve arkadaşınız 1000 PatiPuan kazandınız.');
+      alert('Başarılı! Siz ve arkadaşınız 1000 CanPuan kazandınız.');
       setPatiPuan((myDoc.data()?.patiPuan || 0) + 1000);
     } catch (error: any) {
       alert('Kod kullanılamadı: ' + error.message);
@@ -253,14 +253,14 @@ export default function ProfileScreen() {
           >
             <ProfileCard
               icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
-              title={`${patiPuan.toLocaleString()} PatiPuan`}
+              title={`${patiPuan.toLocaleString()} CanPuan`}
               subtitle="Aktarmak İçin Hazır"
               buttonText="Aktar"
               onPress={() => router.replace('/kumbaralar')}
             />
             <ProfileCard
               icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
-              title="Henüz Mutlu Patin"
+              title="Henüz Mutlu Canın"
               subtitle="yok"
               buttonText="Hemen Oluştur"
               onPress={() => console.log('Oluştur')}
@@ -276,7 +276,7 @@ export default function ProfileScreen() {
           />
           <Text style={styles.dostDoyurmaText}>
             <Text style={{ fontWeight: 'bold' }}>
-              {totalTransferred.toLocaleString()} PatiPuan
+              {totalTransferred.toLocaleString()} CanPuan
             </Text>{' '}
             harcayarak dostlarımızı doyurdun
           </Text>
@@ -334,10 +334,10 @@ export default function ProfileScreen() {
           <View style={[styles.modalContent, { alignItems: 'center', paddingVertical: 32 }]}> 
             <Text style={[styles.modalTitle, { fontSize: 22, marginBottom: 18 }]}>Davet Kodunuz</Text>
             <View style={{ backgroundColor: '#F5F5F5', borderRadius: 10, padding: 16, marginBottom: 12, width: '90%', alignItems: 'center', borderWidth: 1, borderColor: '#E0E0E0' }}>
-              <Text selectable style={{ fontSize: 24, fontWeight: 'bold', letterSpacing: 1, color: '#F46262', textAlign: 'left' }}>{inviteCode}</Text>
+              <Text selectable style={{ fontSize: 24, fontWeight: 'bold', letterSpacing: 1, color: '#3498DB', textAlign: 'left' }}>{inviteCode}</Text>
             </View>
             <Text style={{ fontSize: 16, color: '#333', textAlign: 'center', marginBottom: 20, width: '90%' }}>
-              Davet ettiğiniz her arkadaş için <Text style={{ fontWeight: 'bold', color: '#4CAF50' }}>PatiPuan</Text> kazanın!
+              Davet ettiğiniz her arkadaş için <Text style={{ fontWeight: 'bold', color: '#4CAF50' }}>CanPuan</Text> kazanın!
             </Text>
             <TouchableOpacity style={[styles.saveButton, { width: '90%', marginBottom: 10 }]} onPress={async () => {
               await Clipboard.setStringAsync(inviteCode);
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   },
   logOutButton: {
     width: '90%',
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     padding: 20,
     borderRadius: 15,
     alignItems: 'center',
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#F46262',
+    color: '#3498DB',
     textAlign: 'center',
     marginTop: 30,
   },

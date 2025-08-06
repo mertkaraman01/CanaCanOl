@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   letter: {
     fontSize: 28,
-    color: '#F46262',
+    color: '#3498DB',
     fontWeight: 'bold',
   },
 });

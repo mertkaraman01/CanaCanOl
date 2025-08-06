@@ -226,7 +226,7 @@ export default function HomeScreen() {
           </ScrollView>
 
           <View style={styles.dukkanTitleRow}>
-            <Text style={styles.dukkanTitle}>Patili Dükkan</Text>
+            <Text style={styles.dukkanTitle}>Can Dükkan</Text>
             <TouchableOpacity onPress={() => router.replace('/dukkan')}>
               <Text style={styles.seeAllText}>Tümünü Gör</Text>
             </TouchableOpacity>
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   seeAllText: {
-    color: '#F46262',
+    color: '#3498DB',
     fontWeight: 'bold',
     fontSize: 15,
     marginRight: 2,

@@ -7,7 +7,7 @@ export default function HeaderWithBack() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#F46262" />
+      <StatusBar barStyle="light-content" backgroundColor="#3498DB" />
 
       <View style={styles.titleWrapper}>
         {/* Geri ok tuşu */}
@@ -24,7 +24,7 @@ export default function HeaderWithBack() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     paddingTop: StatusBar.currentHeight || 40,
     paddingHorizontal: 20,
     paddingBottom: 20,

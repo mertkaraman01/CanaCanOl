@@ -120,11 +120,10 @@ export default function PatiPuanAktarma() {
   };
 
  const handleTransfer = async () => {
-  console.log(userPatiPuan, 'Old userPatiPuan');
   const numericAmount = parseInt(amount);
   if (!isNaN(numericAmount) && numericAmount > 0 && userPatiPuan !== null) {
     if (numericAmount > userPatiPuan) {
-      alert(`Yeterli PatiPuan yok! Mevcut: ${userPatiPuan.toLocaleString()}`);
+      alert(`Yeterli CanPuan yok! Mevcut: ${userPatiPuan.toLocaleString()}`);
       return;
     }
     setCollected((prev: number) => Math.min(prev + numericAmount, goal));
@@ -162,9 +161,8 @@ export default function PatiPuanAktarma() {
       await AsyncStorage.setItem('totalPatiPuanTransferred', newTotal.toString());  //Update AsyncStorage of user
       await AsyncStorage.setItem('patiPuan', newPatiPuan.toString());
       setUserPatiPuan(newPatiPuan);
-      console.log(userPatiPuan, 'New userPatiPuan');
     } catch (error) {
-      console.error('Toplam PatiPuan veya kumbara güncellenemedi:', error);
+      console.error('Toplam CanPuan veya kumbara güncellenemedi:', error);
     }
   }
 };
@@ -186,11 +184,11 @@ export default function PatiPuanAktarma() {
         <View style={styles.info}>
           <View style={styles.row}>
             <Text style={styles.label}>Toplanan</Text>
-            <Text style={styles.value}>{collected.toLocaleString()} PatiPuan</Text>
+            <Text style={styles.value}>{collected.toLocaleString()} CanPuan</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>Gereken</Text>
-            <Text style={styles.value}>{goal.toLocaleString()} PatiPuan</Text>
+            <Text style={styles.value}>{goal.toLocaleString()} CanPuan</Text>
           </View>
           
           <View style={styles.progressBar}>
@@ -208,7 +206,7 @@ export default function PatiPuanAktarma() {
           />
 
           <TouchableOpacity style={styles.button} onPress={handleTransfer}>
-            <Text style={styles.buttonText}>PatiPuan Aktar 🐾</Text>
+            <Text style={styles.buttonText}>CanPuan Aktar 🐾</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -223,7 +221,7 @@ export default function PatiPuanAktarma() {
               }
             }}
           >
-            <Text style={styles.buttonText}>Reklam İzle ve PatiPuan Aktar 🎬</Text>
+            <Text style={styles.buttonText}>Reklam İzle ve CanPuan Aktar 🎬</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -234,7 +232,7 @@ export default function PatiPuanAktarma() {
     <View style={styles.modalContent}>
       <Text style={styles.modalTitle}>🎉 Puanların için teşekkürler!</Text>
       <Text style={styles.subText}>
-        {lastTransferred.toLocaleString()} PatiPuan aktardın, teşekkürler!
+        {lastTransferred.toLocaleString()} CanPuan aktardın, teşekkürler!
       </Text>
       <TouchableOpacity
         style={styles.closeButton}
@@ -296,7 +294,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     borderRadius: 6,
   },
   inputLabel: {
@@ -316,7 +314,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   button: {
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',

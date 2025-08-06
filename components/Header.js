@@ -4,7 +4,7 @@ import { StatusBar, StyleSheet, Text, View } from 'react-native';
 export default function Header() {
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#F46262" />
+      <StatusBar barStyle="light-content" backgroundColor="#3498DB" />
 
       <View style={styles.titleWrapper}>
         <Text style={styles.icon}>🐾</Text>
@@ -16,7 +16,7 @@ export default function Header() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     paddingTop: StatusBar.currentHeight || 40,
     paddingHorizontal: 20,
     paddingBottom: 20,

@@ -4,7 +4,7 @@ export default function PatiliDukkanCard({ item }) {
   return (
     <View style={styles.card}>
       <Image source={{ uri: item.image }} style={styles.image} resizeMode="contain" />
-      <Text style={styles.points}>{item.points.toLocaleString()} PatiPuan</Text>
+      <Text style={styles.points}>{item.points.toLocaleString()} CanPuan</Text>
       <View style={styles.priceWrapper}>
         <Text style={styles.price}>{item.price}</Text>
       </View>
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   priceWrapper: {
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     width: '100%',
     paddingVertical: 8,
     alignItems: 'center',

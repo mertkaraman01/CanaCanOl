@@ -30,11 +30,11 @@ export default function KumbaraCard({ data }) {
       <View style={styles.content}>
         <View style={styles.row}>
           <Text style={styles.label}>Toplanan</Text>
-          <Text style={styles.value}>{data.collected.toLocaleString()} PatiPuan</Text>
+          <Text style={styles.value}>{data.collected.toLocaleString()} CanPuan</Text>
         </View>
         <View style={styles.row}>
           <Text style={styles.label}>Gereken</Text>
-          <Text style={styles.value}>{data.goal.toLocaleString()} PatiPuan</Text>
+          <Text style={styles.value}>{data.goal.toLocaleString()} CanPuan</Text>
         </View>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
@@ -43,7 +43,7 @@ export default function KumbaraCard({ data }) {
           style={styles.button}
           onPress={handlePress}
         >
-          <Text style={styles.buttonText}>PatiPuan Aktar 🐶</Text>
+          <Text style={styles.buttonText}>CanPuan Aktar 🐶</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -125,11 +125,11 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     borderRadius: 5,
   },
   button: {
-    backgroundColor: '#F46262',
+    backgroundColor: '#3498DB',
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',

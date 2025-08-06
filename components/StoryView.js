@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 6,
     borderWidth: 3,
-    borderColor: '#F46262',
+    borderColor: '#3498DB',
   },
   icon: {
     fontSize: 30,
