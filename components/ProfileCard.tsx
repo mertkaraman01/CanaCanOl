@@ -28,6 +28,7 @@ export default function ProfileCard({ icon, title, subtitle, buttonText, onPress
 const styles = StyleSheet.create({
   card: {
     width: 160,
+    height: 240,
     backgroundColor: '#fff',
     borderRadius: 16,
     marginBottom: 12,
@@ -46,9 +47,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   icon: {
-    width: 48,
-    height: 48,
-    marginBottom: 12,
+    width: 120,
+    height: 120,
+    alignSelf: 'center',
   },
   title: {
     fontSize: 16,

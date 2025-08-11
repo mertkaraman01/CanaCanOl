@@ -1,5 +1,5 @@
 import React from 'react';
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, StatusBar, StyleSheet, Text, View } from 'react-native';
 
 export default function Header() {
   return (
@@ -7,8 +7,8 @@ export default function Header() {
       <StatusBar barStyle="light-content" backgroundColor="#3498DB" />
 
       <View style={styles.titleWrapper}>
-        <Text style={styles.icon}>🐾</Text>
-        <Text style={styles.title}>CanaCanOl</Text>
+    <Image source={require('../assets/images/main-logo.png')} style={styles.logo} />
+    <Text style={styles.title}>CanaCanOl</Text>
       </View>
     </View>
   );
@@ -27,18 +27,22 @@ const styles = StyleSheet.create({
   },
   titleWrapper: {
     marginTop: 20,
-    flexDirection: 'row', // 🔥 yatay hizalama
-    alignItems: 'center',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     paddingLeft: 7,
+    height: 60,
   },
-  icon: {
-    fontSize: 24,
-    marginRight: 10,
-    color: '#fff',
+  logo: {
+    width: 56,
+    height: 56,
+    marginRight: 1,
+    resizeMode: 'contain',
+    alignSelf: 'flex-start',
   },
   title: {
     fontSize: 24,
     color: '#fff',
     fontWeight: 'bold',
+    marginTop: 5,
   },
 });

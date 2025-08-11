@@ -31,7 +31,7 @@ const SplashScreen = () => {
   return (
     <View style={styles.container}>
       <Animated.Image
-        source={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
+        source={require('../assets/images/main-logo.png')}
         style={[styles.logo, { opacity: logoOpacity }]}
         resizeMode="contain"
       />
@@ -73,12 +73,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: 120,
-    height: 120,
-    marginBottom: 20,
+    width: 160,
+    height: 160,
   },
   textRow: {
     flexDirection: 'row',
+    marginBottom: 30,
   },
   letter: {
     fontSize: 28,

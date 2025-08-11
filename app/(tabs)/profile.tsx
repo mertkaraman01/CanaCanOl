@@ -245,33 +245,19 @@ export default function ProfileScreen() {
         <Text style={styles.title}>Profil Sayfası</Text>
         <Text style={styles.subtitle}>Kullanıcı Adı: {nickname || '-'}</Text>
 
-        <View style={{ marginTop: 20 }}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 12, paddingHorizontal: 0 }}
-          >
-            <ProfileCard
-              icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
-              title={`${patiPuan.toLocaleString()} CanPuan`}
-              subtitle="Aktarmak İçin Hazır"
-              buttonText="Aktar"
-              onPress={() => router.replace('/kumbaralar')}
-            />
-            <ProfileCard
-              icon={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
-              title="Henüz Mutlu Canın"
-              subtitle="yok"
-              buttonText="Hemen Oluştur"
-              onPress={() => console.log('Oluştur')}
-            />
-          </ScrollView>
+        <View style={{ marginTop: 20, alignItems: 'center', width: '100%' }}>
+          <ProfileCard
+            icon={require('../../assets/images/main-logo.png')}
+            title={`${patiPuan.toLocaleString()} CanPuan`}
+            subtitle="Aktarmak İçin Hazır"
+            buttonText="Aktar"
+            onPress={() => router.replace('/kumbaralar')}
+          />
         </View>
 
-        {/* 🐾 Dost Doyurma Alanı */}
         <View style={styles.dostDoyurmaContainer}>
           <Image
-            source={{ uri: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' }}
+            source={require('../../assets/images/main-logo.png')}
             style={styles.patiIcon}
           />
           <Text style={styles.dostDoyurmaText}>
@@ -525,9 +511,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   patiIcon: {
-    width: 32,
-    height: 32,
-    marginRight: 10,
+    width: 65,
+    height: 65,
+    resizeMode: 'contain',
   },
   dostDoyurmaText: {
   fontSize: 18,

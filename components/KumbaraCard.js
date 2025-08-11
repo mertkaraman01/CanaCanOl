@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function KumbaraCard({ data }) {
   const router = useRouter();
@@ -43,7 +43,10 @@ export default function KumbaraCard({ data }) {
           style={styles.button}
           onPress={handlePress}
         >
-          <Text style={styles.buttonText}>CanPuan Aktar 🐶</Text>
+          <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}}>
+            <Text style={styles.buttonText}>CanPuan Aktar </Text>
+            <Image source={require('../assets/images/main-logo.png')} style={{width: 30, height: 30, resizeMode: 'contain', marginTop: 3}} />
+          </View>
         </TouchableOpacity>
       </View>
     </View>

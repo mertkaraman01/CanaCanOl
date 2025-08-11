@@ -45,7 +45,10 @@ export default function KumbaraCardList({ data, isFavorite, toggleFavorite, favo
         <View style={[styles.progressBarFill, { width: `${Math.min(progress * 100, 100)}%` }]} />
       </View>
       <TouchableOpacity style={styles.transferBtn} onPress={handlePress}>
-        <Text style={styles.transferBtnText}>CanPuan Aktar 🐶</Text>
+        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}}>
+            <Text style={styles.transferBtnText}>CanPuan Aktar </Text>
+            <Image source={require('../assets/images/main-logo.png')} style={{width: 30, height: 30, resizeMode: 'contain', marginTop: 3}} />
+        </View>
       </TouchableOpacity>
     </View>
   );
