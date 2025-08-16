@@ -19,7 +19,7 @@ import HeaderWithBack from '../components/HeaderWithBack';
 import { db } from '../FirebaseConfig';
 // Rewarded Ad setup
 //const adUnitId = __DEV__ ? TestIds.REWARDED : 'ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx';
-const adUnitId = __DEV__ ? TestIds.REWARDED : 'ca-app-pub-2843335234696642/5888247699';
+const adUnitId = __DEV__ ? TestIds.REWARDED : 'ca-app-pub-8635944573998384/8076023805';
 
 export default function PatiPuanAktarma() {
   const { data } = useLocalSearchParams();

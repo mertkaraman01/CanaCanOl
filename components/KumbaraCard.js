@@ -45,7 +45,7 @@ export default function KumbaraCard({ data }) {
         >
           <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}}>
             <Text style={styles.buttonText}>CanPuan Aktar </Text>
-            <Image source={require('../assets/images/main-logo.png')} style={{width: 30, height: 30, resizeMode: 'contain', marginTop: 3}} />
+            <Image source={require('../assets/images/main-logo.png')} style={{width: 30, height: 30, resizeMode: 'contain', marginTop: 5}} />
           </View>
         </TouchableOpacity>
       </View>
