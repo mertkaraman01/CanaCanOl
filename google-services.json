@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "322596565575-49rhj4thjvvc0kmrj0v6uffr7rndi31t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.barancankulaz.CanaCanOl",
+            "certificate_hash": "bdff99dda598e610edc81e9c67e6cf6e4398d45c"
+          }
+        },
+        {
           "client_id": "322596565575-j9hld6jpl45uht2d546l2377r3pqlgm2.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
